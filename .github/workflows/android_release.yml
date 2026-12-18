@@ -2,6 +2,9 @@ name: Android builds
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
   push:
     tags:
       - "v*"
@@ -194,6 +197,63 @@ jobs:
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3
 
+      - name: Validate match scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3 res://scenes/match.tscn
+
+      - name: Validate stadium camera and lighting
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_stadium_scene.gd
+
+      - name: Validate touch-to-pitch aim projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_aim_projection.gd
+
+      - name: Reproduce aim input regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_aim_input_regression.gd
+
+      - name: Reproduce delivery direction regression
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_delivery_direction.gd
+
+      - name: Reproduce live batting input and ball contact regression
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_live_batting_input.gd
+
+      - name: Run scripted full-match integration test
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_scripted_full_match.gd
+
+      - name: Run headless match rules tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_match_manager.gd
+
+      - name: Run responsive HUD layout tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_hud_layout.gd
+
       - name: Export debug APK
         shell: bash
         run: |
@@ -213,6 +273,12 @@ jobs:
             --install-android-build-template \
             --export-release "Android - Google Play" "$GITHUB_WORKSPACE/build/CricketLeague-release.aab"
           test -s build/CricketLeague-release.aab
+
+      - name: Report Android artifact sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          stat --printf='%n %s bytes\n' build/CricketLeague-debug.apk build/CricketLeague-release.aab
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

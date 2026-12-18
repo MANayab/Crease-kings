@@ -1,0 +1,371 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/stadium_view.gd" id="1_view"]
+
+[sub_resource type="Environment" id="StadiumEnvironment"]
+background_mode = 1
+background_color = Color(0.10, 0.19, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.78, 0.84, 1)
+ambient_light_energy = 0.9
+
+[sub_resource type="StandardMaterial3D" id="Mat_Grass"]
+albedo_color = Color(0.12, 0.31, 0.16, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Pitch"]
+albedo_color = Color(0.68, 0.55, 0.37, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_White"]
+albedo_color = Color(0.92, 0.92, 0.84, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Player"]
+albedo_color = Color(0.12, 0.32, 0.82, 1)
+
+[sub_resource type="PlaneMesh" id="GroundMesh"]
+size = Vector2(80, 80)
+
+[sub_resource type="BoxMesh" id="PitchMesh"]
+size = Vector3(10, 0.16, 28)
+
+[sub_resource type="CylinderMesh" id="StumpMesh"]
+top_radius = 0.055
+bottom_radius = 0.055
+height = 1.05
+radial_segments = 10
+
+[sub_resource type="SphereMesh" id="BallMesh"]
+radius = 0.42
+height = 0.84
+radial_segments = 16
+rings = 10
+
+[sub_resource type="StandardMaterial3D" id="Mat_Ball"]
+albedo_color = Color(1, 0.24, 0.015, 1)
+emission_enabled = true
+emission = Color(1, 0.3, 0.015, 1)
+emission_energy_multiplier = 3.0
+
+[sub_resource type="SphereMesh" id="BallShadowMesh"]
+radius = 0.62
+height = 0.12
+radial_segments = 12
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_BallShadow"]
+albedo_color = Color(0.015, 0.02, 0.015, 0.38)
+transparency = 1
+shading_mode = 0
+
+[sub_resource type="SphereMesh" id="BallTrailMesh"]
+radius = 0.13
+height = 0.26
+radial_segments = 10
+rings = 6
+
+[sub_resource type="StandardMaterial3D" id="Mat_BallTrail"]
+albedo_color = Color(1, 0.32, 0.08, 0.5)
+transparency = 1
+emission_enabled = true
+emission = Color(1, 0.18, 0.04, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="TorusMesh" id="BoundaryRopeMesh"]
+inner_radius = 32.5
+outer_radius = 32.8
+rings = 64
+ring_segments = 8
+
+[sub_resource type="TorusMesh" id="TargetMarkerMesh"]
+inner_radius = 0.48
+outer_radius = 0.62
+rings = 24
+ring_segments = 8
+
+[sub_resource type="StandardMaterial3D" id="Mat_Target"]
+albedo_color = Color(0.98, 0.78, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.08, 1)
+emission_energy_multiplier = 1.5
+
+[sub_resource type="CapsuleMesh" id="PlayerBody"]
+radius = 0.34
+height = 1.55
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="PlayerHead"]
+radius = 0.25
+height = 0.5
+radial_segments = 12
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="PlayerLimb"]
+radius = 0.11
+height = 0.72
+radial_segments = 8
+rings = 4
+
+[sub_resource type="BoxMesh" id="CricketBatMesh"]
+size = Vector3(0.18, 0.95, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamOrange"]
+albedo_color = Color(0.95, 0.32, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamGreen"]
+albedo_color = Color(0.08, 0.55, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Umpire"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Active"]
+albedo_color = Color(1, 0.82, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.08, 1)
+emission_energy_multiplier = 1.2
+
+[node name="Stadium3D" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("StadiumEnvironment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -28, 0)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
+
+[node name="Ground" type="MeshInstance3D" parent="."]
+position = Vector3(0, -0.12, 0)
+mesh = SubResource("GroundMesh")
+material_override = SubResource("Mat_Grass")
+
+[node name="Pitch" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0, 0)
+mesh = SubResource("PitchMesh")
+material_override = SubResource("Mat_Pitch")
+
+[node name="Bowler" type="Node3D" parent="."]
+position = Vector3(0, 0, -14)
+
+[node name="Body" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_Player")
+
+[node name="Head" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(-0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_Player")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, -22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_Player")
+
+[node name="ActiveRing" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 0.08, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("TargetMarkerMesh")
+material_override = SubResource("Mat_Active")
+scale = Vector3(1.35, 0.3, 1.35)
+
+[node name="Batter" type="Node3D" parent="."]
+position = Vector3(0, 0, 10)
+
+[node name="Body" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="Head" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Batter"]
+position = Vector3(-0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, -22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="Bat" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0.52, 0.95, -0.12)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("CricketBatMesh")
+material_override = SubResource("Mat_White")
+
+[node name="ActiveRing" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 0.08, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("TargetMarkerMesh")
+material_override = SubResource("Mat_Active")
+scale = Vector3(1.35, 0.3, 1.35)
+
+[node name="Wicketkeeper" type="Node3D" parent="."]
+position = Vector3(4.0, 0, 15.8)
+
+[node name="Body" type="MeshInstance3D" parent="Wicketkeeper"]
+position = Vector3(0, 1.0, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_TeamGreen")
+scale = Vector3(0.9, 0.92, 0.9)
+
+[node name="Head" type="MeshInstance3D" parent="Wicketkeeper"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_TeamGreen")
+
+[node name="Umpire" type="Node3D" parent="."]
+position = Vector3(3.2, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Umpire"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_Umpire")
+
+[node name="Head" type="MeshInstance3D" parent="Umpire"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="BowlerStumps" type="Node3D" parent="."]
+position = Vector3(0, 0.55, -11)
+
+[node name="StumpLeft" type="MeshInstance3D" parent="BowlerStumps"]
+position = Vector3(-0.16, 0, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="StumpMiddle" type="MeshInstance3D" parent="BowlerStumps"]
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="StumpRight" type="MeshInstance3D" parent="BowlerStumps"]
+position = Vector3(0.16, 0, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="BatterStumps" type="Node3D" parent="."]
+position = Vector3(0, 0.55, 11)
+
+[node name="StumpLeft" type="MeshInstance3D" parent="BatterStumps"]
+position = Vector3(-0.16, 0, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="StumpMiddle" type="MeshInstance3D" parent="BatterStumps"]
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="StumpRight" type="MeshInstance3D" parent="BatterStumps"]
+position = Vector3(0.16, 0, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+
+[node name="BoundaryMarkers" type="Node3D" parent="."]
+
+[node name="North" type="MeshInstance3D" parent="BoundaryMarkers"]
+position = Vector3(0, 0.08, 33)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(1, 0.25, 1)
+
+[node name="South" type="MeshInstance3D" parent="BoundaryMarkers"]
+position = Vector3(0, 0.08, -33)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(1, 0.25, 1)
+
+[node name="East" type="MeshInstance3D" parent="BoundaryMarkers"]
+position = Vector3(33, 0.08, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(1, 0.25, 1)
+
+[node name="West" type="MeshInstance3D" parent="BoundaryMarkers"]
+position = Vector3(-33, 0.08, 0)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(1, 0.25, 1)
+
+[node name="TargetMarker" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.14, 0)
+rotation_degrees = Vector3(90, 0, 0)
+mesh = SubResource("TargetMarkerMesh")
+material_override = SubResource("Mat_Target")
+scale = Vector3(1.25, 1.25, 1.25)
+
+[node name="BoundaryRope" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.1, 0)
+mesh = SubResource("BoundaryRopeMesh")
+material_override = SubResource("Mat_White")
+
+[node name="BowlerBails" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.13, -11)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(0.8, 0.1, 0.1)
+
+[node name="BatterBails" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.13, 11)
+rotation_degrees = Vector3(0, 0, 90)
+mesh = SubResource("StumpMesh")
+material_override = SubResource("Mat_White")
+scale = Vector3(0.8, 0.1, 0.1)
+
+[node name="BallVisual" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 1, 0)
+mesh = SubResource("BallMesh")
+material_override = SubResource("Mat_Ball")
+
+[node name="BallShadow" type="MeshInstance3D" parent="."]
+visible = false
+position = Vector3(0, 0.035, 0)
+mesh = SubResource("BallShadowMesh")
+material_override = SubResource("Mat_BallShadow")
+scale = Vector3(1, 0.12, 1)
+
+[node name="BallTrail" type="Node3D" parent="."]
+
+[node name="TrailNear" type="MeshInstance3D" parent="BallTrail"]
+visible = false
+mesh = SubResource("BallTrailMesh")
+material_override = SubResource("Mat_BallTrail")
+
+[node name="TrailMid" type="MeshInstance3D" parent="BallTrail"]
+visible = false
+mesh = SubResource("BallTrailMesh")
+material_override = SubResource("Mat_BallTrail")
+scale = Vector3(0.78, 0.78, 0.78)
+
+[node name="TrailFar" type="MeshInstance3D" parent="BallTrail"]
+visible = false
+mesh = SubResource("BallTrailMesh")
+material_override = SubResource("Mat_BallTrail")
+scale = Vector3(0.58, 0.58, 0.58)
+
+[node name="GameplayCamera" type="Camera3D" parent="."]
+position = Vector3(0, 25, -34)
+current = true
+fov = 58.0
+near = 0.1
+far = 150.0
+
+[node name="AimLine" type="MeshInstance3D" parent="."]
+visible = true

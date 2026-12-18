@@ -1,0 +1,234 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/match_hud.gd" id="1_hud"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_BottomBar"]
+bg_color = Color(0.015, 0.025, 0.035, 0.82)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Panel"]
+bg_color = Color(0.035, 0.09, 0.075, 0.94)
+corner_radius_top_left = 12
+corner_radius_top_right = 12
+corner_radius_bottom_left = 12
+corner_radius_bottom_right = 12
+content_margin_left = 10.0
+content_margin_top = 4.0
+content_margin_right = 10.0
+content_margin_bottom = 4.0
+
+[node name="MatchHUD" type="Control"]
+mouse_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_hud")
+
+[node name="SafeFrame" type="Control" parent="."]
+mouse_filter = 2
+layout_mode = 1
+anchor_left = 0.025
+anchor_top = 0.025
+anchor_right = 0.975
+anchor_bottom = 0.975
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TopBar" type="HBoxContainer" parent="SafeFrame"]
+mouse_filter = 2
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.0
+anchor_right = 1.0
+anchor_bottom = 0.105
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="ScorePanel" type="PanelContainer" parent="SafeFrame/TopBar"]
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="ScoreValue" type="Label" parent="SafeFrame/TopBar/ScorePanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 25
+text = "0 / 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OversPanel" type="PanelContainer" parent="SafeFrame/TopBar"]
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="OversValue" type="Label" parent="SafeFrame/TopBar/OversPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "OVERS  0.0 / 3"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="FormatPanel" type="PanelContainer" parent="SafeFrame/TopBar"]
+mouse_filter = 2
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_Panel")
+
+[node name="TargetValue" type="Label" parent="SafeFrame/TopBar/FormatPanel"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 19
+text = "3 OVERS"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="TimingFeedback" type="Label" parent="SafeFrame"]
+mouse_filter = 2
+layout_mode = 1
+anchor_left = 0.38
+anchor_top = 0.12
+anchor_right = 0.62
+anchor_bottom = 0.19
+theme_override_font_sizes/font_size = 24
+text = ""
+horizontal_alignment = 1
+vertical_alignment = 1
+modulate = Color(1, 1, 1, 0)
+
+[node name="Instruction" type="Label" parent="SafeFrame"]
+mouse_filter = 2
+layout_mode = 1
+anchor_left = 0.12
+anchor_top = 0.72
+anchor_right = 0.88
+anchor_bottom = 0.80
+theme_override_font_sizes/font_size = 18
+text = "TAP THE PITCH TO AIM • PRESS BOWL"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BottomBar" type="PanelContainer" parent="SafeFrame"]
+mouse_filter = 2
+layout_mode = 1
+anchor_left = 0.0
+anchor_top = 0.815
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_BottomBar")
+
+[node name="Controls" type="HBoxContainer" parent="SafeFrame/BottomBar"]
+mouse_filter = 2
+layout_mode = 2
+theme_override_constants/separation = 10
+alignment = 1
+
+[node name="DeliverySelector" type="OptionButton" parent="SafeFrame/BottomBar/Controls"]
+custom_minimum_size = Vector2(150, 64)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 20
+
+[node name="PaceSlider" type="HSlider" parent="SafeFrame/BottomBar/Controls"]
+custom_minimum_size = Vector2(220, 64)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+min_value = 19.0
+max_value = 31.0
+step = 0.5
+value = 27.0
+
+[node name="PaceValue" type="Label" parent="SafeFrame/BottomBar/Controls"]
+mouse_filter = 2
+custom_minimum_size = Vector2(94, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "27.0 m/s"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="DebugGroup" type="HBoxContainer" parent="SafeFrame/BottomBar/Controls"]
+mouse_filter = 2
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="DebugToggle" type="CheckButton" parent="SafeFrame/BottomBar/Controls/DebugGroup"]
+custom_minimum_size = Vector2(78, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 17
+text = "FPS"
+button_pressed = false
+
+[node name="FPSValue" type="Label" parent="SafeFrame/BottomBar/Controls/DebugGroup"]
+mouse_filter = 2
+visible = false
+custom_minimum_size = Vector2(96, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 16
+text = "FPS --"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BowlButton" type="Button" parent="SafeFrame/BottomBar/Controls"]
+custom_minimum_size = Vector2(180, 64)
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/font_size = 26
+text = "BOWL"
+
+[node name="ResultOverlay" type="ColorRect" parent="SafeFrame"]
+visible = false
+layout_mode = 1
+anchor_left = 0.18
+anchor_top = 0.18
+anchor_right = 0.82
+anchor_bottom = 0.82
+color = Color(0.015, 0.035, 0.03, 0.96)
+
+[node name="ResultCard" type="CenterContainer" parent="SafeFrame/ResultOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="ResultContent" type="VBoxContainer" parent="SafeFrame/ResultOverlay/ResultCard"]
+layout_mode = 2
+theme_override_constants/separation = 20
+alignment = 1
+
+[node name="ResultTitle" type="Label" parent="SafeFrame/ResultOverlay/ResultCard/ResultContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "MATCH RESULT"
+horizontal_alignment = 1
+
+[node name="ResultText" type="Label" parent="SafeFrame/ResultOverlay/ResultCard/ResultContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 26
+text = ""
+horizontal_alignment = 1
+
+[node name="ReplayButton" type="Button" parent="SafeFrame/ResultOverlay/ResultCard/ResultContent"]
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "PLAY AGAIN"
+
+[connection signal="pressed" from="SafeFrame/BottomBar/Controls/BowlButton" to="." method="_on_bowl_button_pressed"]
+[connection signal="value_changed" from="SafeFrame/BottomBar/Controls/PaceSlider" to="." method="_on_pace_changed"]
+[connection signal="toggled" from="SafeFrame/BottomBar/Controls/DebugGroup/DebugToggle" to="." method="_on_debug_toggled"]
+[connection signal="pressed" from="SafeFrame/ResultOverlay/ResultCard/ResultContent/ReplayButton" to="." method="_on_replay_pressed"]
