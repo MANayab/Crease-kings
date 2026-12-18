@@ -11,6 +11,7 @@ enum ShotType { DEFEND, DRIVE, LOFT, CUT }
 const PERFECT_WINDOW_MS: float = 45.0
 const GOOD_WINDOW_MS: float = 105.0
 const MISS_WINDOW_MS: float = 190.0
+const BATTER_CONTACT_Z: float = 10.5
 
 var ball_trajectory: Array[Vector3] = []
 var expected_contact_time_ms: float = 0.0
@@ -88,7 +89,7 @@ func resolve_shot(
 	var contact_index: int = 0
 	var closest_distance: float = 1.0e20
 	for index in range(ball_trajectory.size()):
-		var candidate_distance: float = absf(ball_trajectory[index].z - 11.0)
+		var candidate_distance: float = absf(ball_trajectory[index].z - BATTER_CONTACT_Z)
 		if candidate_distance < closest_distance:
 			closest_distance = candidate_distance
 			contact_index = index

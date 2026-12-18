@@ -34,16 +34,16 @@ height = 1.05
 radial_segments = 10
 
 [sub_resource type="SphereMesh" id="BallMesh"]
-radius = 0.42
-height = 0.84
+radius = 0.22
+height = 0.44
 radial_segments = 16
 rings = 10
 
 [sub_resource type="StandardMaterial3D" id="Mat_Ball"]
-albedo_color = Color(1, 0.12, 0.035, 1)
+albedo_color = Color(1, 0.24, 0.015, 1)
 emission_enabled = true
-emission = Color(1, 0.16, 0.035, 1)
-emission_energy_multiplier = 1.8
+emission = Color(1, 0.3, 0.015, 1)
+emission_energy_multiplier = 3.0
 
 [sub_resource type="SphereMesh" id="BallShadowMesh"]
 radius = 0.62
@@ -216,7 +216,7 @@ material_override = SubResource("Mat_Active")
 scale = Vector3(1.35, 0.3, 1.35)
 
 [node name="Wicketkeeper" type="Node3D" parent="."]
-position = Vector3(2.2, 0, 15.8)
+position = Vector3(4.0, 0, 15.8)
 
 [node name="Body" type="MeshInstance3D" parent="Wicketkeeper"]
 position = Vector3(0, 1.0, 0)
@@ -227,7 +227,7 @@ scale = Vector3(0.9, 0.92, 0.9)
 [node name="Head" type="MeshInstance3D" parent="Wicketkeeper"]
 position = Vector3(0, 1.9, 0)
 mesh = SubResource("PlayerHead")
-material_override = SubResource("Mat_White")
+material_override = SubResource("Mat_TeamGreen")
 
 [node name="Umpire" type="Node3D" parent="."]
 position = Vector3(3.2, 0, 0)

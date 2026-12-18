@@ -19,6 +19,10 @@ var active_samples: Array[Vector3] = []
 var sample_cursor: int = 0
 var sample_stride: int = 1
 var sample_accumulator: float = 0.0
+var hold_ball_at_end: bool = false
+
+const BATTER_CONTACT_Z: float = 10.5
+const PLAYER_SWING_TIMEOUT_SECONDS: float = 6.0
 
 func _ready() -> void:
 	var selected_difficulty: int = 1
@@ -105,8 +109,12 @@ func _launch_delivery() -> void:
 		await _begin_next_delivery()
 		return
 
-	batting.begin_delivery(samples, 850.0)
+	var contact_index: int = _find_batter_contact_index(samples)
+	var contact_delay_ms: float = float(contact_index) * BallPhysics.FIXED_STEP * 1000.0
+	batting.begin_delivery(samples, contact_delay_ms)
+	var delivery_to_batter: Array[Vector3] = samples.slice(0, contact_index + 1)
 	if manager.innings_index == 0:
+		_play_trajectory(delivery_to_batter)
 		var plan: Dictionary = computer.choose_batting_plan(
 			batting.expected_contact_time_ms,
 			bowling.pitch_target.x,
@@ -115,10 +123,13 @@ func _launch_delivery() -> void:
 		var shot: BattingController.ShotType = _shot_type_from_name(str(plan.shot_type))
 		batting.resolve_shot(float(plan.action_time_ms), shot, plan.direction, current_delivery_seed)
 	else:
-		hud.set_instruction("SWIPE OR TAP WHEN THE BALL REACHES THE BATTER")
-		await get_tree().create_timer(1.45).timeout
+		_play_trajectory(delivery_to_batter, true)
+		hud.set_instruction("BALL AT THE BATTER • SWIPE OR TAP TO HIT")
+		await get_tree().create_timer(PLAYER_SWING_TIMEOUT_SECONDS).timeout
 		if batting.delivery_active:
-			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DRIVE, Vector2(0.0, 1.0), current_delivery_seed)
+			# A missed input is a defensive dead-ball resolution, never an instant
+			# dismissal caused by a fabricated late attacking shot.
+			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DEFEND, Vector2(0.0, 1.0), current_delivery_seed)
 
 func _on_shot_resolved(outcome: Dictionary) -> void:
 	manager.resolve_ball(int(outcome.runs), bool(outcome.wicket))
@@ -151,19 +162,36 @@ func _process(delta: float) -> void:
 		sample_cursor += sample_stride
 	if sample_cursor >= active_samples.size():
 		active_samples.clear()
-		ball_visual.visible = false
-		ball_shadow.visible = false
-		_set_trail_visible(false)
-		if bool(get_meta("follow_ball_camera", false)):
-			remove_meta("follow_ball_camera")
-			stadium_view.return_to_base_view(manager.innings_index == 1)
+		if hold_ball_at_end:
+			ball_visual.visible = true
+			ball_shadow.visible = true
+			_set_trail_visible(false)
+		else:
+			ball_visual.visible = false
+			ball_shadow.visible = false
+			_set_trail_visible(false)
+			if bool(get_meta("follow_ball_camera", false)):
+				remove_meta("follow_ball_camera")
+				stadium_view.return_to_base_view(manager.innings_index == 1)
 
-func _play_trajectory(samples: Array[Vector3]) -> void:
+func _find_batter_contact_index(samples: Array[Vector3]) -> int:
+	var best_index: int = 0
+	var best_distance: float = INF
+	for index: int in range(samples.size()):
+		var distance: float = absf(samples[index].z - BATTER_CONTACT_Z)
+		if distance < best_distance:
+			best_distance = distance
+			best_index = index
+	return best_index
+
+func _play_trajectory(samples: Array[Vector3], hold_at_end: bool = false) -> void:
 	animation_token += 1
 	active_samples = samples
+	hold_ball_at_end = false
 	sample_cursor = 0
 	sample_accumulator = 0.0
 	sample_stride = maxi(1, int(ceil(float(samples.size()) / 90.0)))
+	hold_ball_at_end = hold_at_end
 	ball_visual.visible = not samples.is_empty()
 	ball_shadow.visible = not samples.is_empty()
 	_set_trail_visible(not samples.is_empty())
