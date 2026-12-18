@@ -254,6 +254,12 @@ jobs:
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_hud_layout.gd
 
+      - name: Validate Phase 2 presentation and audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_phase2_presentation.gd
+
       - name: Export debug APK
         shell: bash
         run: |
