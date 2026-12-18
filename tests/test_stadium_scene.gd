@@ -1,0 +1,31 @@
+extends SceneTree
+
+const StadiumScene = preload("res://scenes/stadium_3d.tscn")
+
+func _initialize() -> void:
+	call_deferred("_run_stadium_checks")
+
+func _run_stadium_checks() -> void:
+	var stadium: Node3D = StadiumScene.instantiate()
+	get_root().add_child(stadium)
+	await process_frame
+
+	var camera: Camera3D = stadium.get_node("GameplayCamera")
+	var pitch: MeshInstance3D = stadium.get_node("Pitch")
+	var environment_node: WorldEnvironment = stadium.get_node("WorldEnvironment")
+	var sun: DirectionalLight3D = stadium.get_node("Sun")
+	var ball: MeshInstance3D = stadium.get_node("BallVisual")
+
+	assert(camera.current, "Gameplay camera must be current")
+	assert(camera.near > 0.0 and camera.far >= 100.0, "Gameplay camera clip range is invalid")
+	assert(not camera.is_position_behind(pitch.global_position), "Pitch must be in front of gameplay camera")
+	var camera_forward: Vector3 = -camera.global_transform.basis.z.normalized()
+	var direction_to_pitch: Vector3 = (pitch.global_position - camera.global_position).normalized()
+	assert(camera_forward.dot(direction_to_pitch) > 0.99, "Gameplay camera must point toward the pitch")
+	assert(pitch.visible and pitch.mesh != null, "Pitch mesh must be visible and assigned")
+	assert(environment_node.environment != null, "WorldEnvironment must be assigned")
+	assert(sun.light_energy > 0.0, "Directional stadium light must illuminate the scene")
+	assert(ball.mesh != null, "Ball visual mesh must be assigned")
+
+	print("STADIUM_SCENE_TESTS_PASSED")
+	quit(0)
