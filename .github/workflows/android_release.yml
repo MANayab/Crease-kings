@@ -203,6 +203,12 @@ jobs:
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3 res://scenes/match.tscn
 
+      - name: Validate stadium camera and lighting
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_stadium_scene.gd
+
       - name: Run headless match rules tests
         shell: bash
         run: |
