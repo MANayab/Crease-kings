@@ -107,7 +107,10 @@ func _overs(legal_balls: int) -> String:
 	return "%d.%d" % [legal_balls / 6, legal_balls % 6]
 
 func _update_ball_tracker(manager: MatchManager) -> void:
-	var over_index: int = manager.get_legal_balls() / 6
+	var balls_for_over: int = manager.get_legal_balls()
+	if manager.state == MatchManager.MatchState.BALL_RESULT and bool(manager.last_delivery.get("legal", true)) and balls_for_over > 0:
+		balls_for_over -= 1
+	var over_index: int = balls_for_over / 6
 	if over_index != tracker_over_index:
 		tracker_over_index = over_index
 		tracker_marks.clear()
