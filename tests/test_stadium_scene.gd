@@ -17,6 +17,10 @@ func _run_stadium_checks() -> void:
 	var ball: MeshInstance3D = stadium.get_node("BallVisual")
 	var ball_shadow: MeshInstance3D = stadium.get_node("BallShadow")
 	var ball_trail: Node3D = stadium.get_node("BallTrail")
+	var bowler: Node3D = stadium.get_node("Bowler")
+	var batter: Node3D = stadium.get_node("Batter")
+	var keeper: Node3D = stadium.get_node("Wicketkeeper")
+	var umpire: Node3D = stadium.get_node("Umpire")
 
 	assert(camera.current, "Gameplay camera must be current")
 	assert(camera.near > 0.0 and camera.far >= 100.0, "Gameplay camera clip range is invalid")
@@ -31,6 +35,10 @@ func _run_stadium_checks() -> void:
 	assert((ball.mesh as SphereMesh).radius >= 0.36, "Ball must be at least three times the original radius")
 	assert(ball.material_override is StandardMaterial3D and (ball.material_override as StandardMaterial3D).emission_enabled, "Ball must have an emissive material")
 	assert(ball_shadow.mesh != null and ball_trail.get_child_count() >= 3, "Ball needs a ground shadow and a short trail")
+	for player: Node3D in [bowler, batter, keeper, umpire]:
+		assert(player.get_node_or_null("Body") is MeshInstance3D, "%s needs a visible body" % player.name)
+		assert(player.get_node_or_null("Head") is MeshInstance3D, "%s needs a visible head" % player.name)
+	assert(batter.get_node_or_null("Bat") is MeshInstance3D, "Batter needs a visible bat")
 
 	print("STADIUM_SCENE_TESTS_PASSED")
 	quit(0)

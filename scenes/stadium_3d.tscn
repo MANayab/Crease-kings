@@ -84,11 +84,41 @@ radial_segments = 16
 [sub_resource type="StandardMaterial3D" id="Mat_Target"]
 albedo_color = Color(0.98, 0.78, 0.12, 1)
 
-[sub_resource type="CapsuleMesh" id="PlayerMesh"]
+[sub_resource type="CapsuleMesh" id="PlayerBody"]
 radius = 0.34
-height = 1.8
+height = 1.55
+radial_segments = 12
+rings = 6
+
+[sub_resource type="SphereMesh" id="PlayerHead"]
+radius = 0.25
+height = 0.5
+radial_segments = 12
+rings = 8
+
+[sub_resource type="CapsuleMesh" id="PlayerLimb"]
+radius = 0.11
+height = 0.72
 radial_segments = 8
 rings = 4
+
+[sub_resource type="BoxMesh" id="CricketBatMesh"]
+size = Vector3(0.18, 0.95, 0.07)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamOrange"]
+albedo_color = Color(0.95, 0.32, 0.08, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_TeamGreen"]
+albedo_color = Color(0.08, 0.55, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Umpire"]
+albedo_color = Color(0.12, 0.12, 0.14, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Active"]
+albedo_color = Color(1, 0.82, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.68, 0.08, 1)
+emission_energy_multiplier = 1.2
 
 [node name="Stadium3D" type="Node3D"]
 script = ExtResource("1_view")
@@ -112,14 +142,99 @@ position = Vector3(0, 0, 0)
 mesh = SubResource("PitchMesh")
 material_override = SubResource("Mat_Pitch")
 
-[node name="Bowler" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.95, -14)
-mesh = SubResource("PlayerMesh")
+[node name="Bowler" type="Node3D" parent="."]
+position = Vector3(0, 0, -14)
+
+[node name="Body" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
 material_override = SubResource("Mat_Player")
 
-[node name="Batter" type="MeshInstance3D" parent="."]
-position = Vector3(0, 0.95, 14)
-mesh = SubResource("PlayerMesh")
+[node name="Head" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(-0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_Player")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, -22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_Player")
+
+[node name="ActiveRing" type="MeshInstance3D" parent="Bowler"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("TargetMarkerMesh")
+material_override = SubResource("Mat_Active")
+scale = Vector3(1.35, 0.3, 1.35)
+
+[node name="Batter" type="Node3D" parent="."]
+position = Vector3(0, 0, 10)
+
+[node name="Body" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="Head" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="ArmLeft" type="MeshInstance3D" parent="Batter"]
+position = Vector3(-0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, 22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="ArmRight" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0.38, 1.1, 0)
+rotation_degrees = Vector3(0, 0, -22)
+mesh = SubResource("PlayerLimb")
+material_override = SubResource("Mat_TeamOrange")
+
+[node name="Bat" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0.52, 0.95, -0.12)
+rotation_degrees = Vector3(0, 0, -18)
+mesh = SubResource("CricketBatMesh")
+material_override = SubResource("Mat_White")
+
+[node name="ActiveRing" type="MeshInstance3D" parent="Batter"]
+position = Vector3(0, 0.08, 0)
+mesh = SubResource("TargetMarkerMesh")
+material_override = SubResource("Mat_Active")
+scale = Vector3(1.35, 0.3, 1.35)
+
+[node name="Wicketkeeper" type="Node3D" parent="."]
+position = Vector3(0, 0, 15.8)
+
+[node name="Body" type="MeshInstance3D" parent="Wicketkeeper"]
+position = Vector3(0, 1.0, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_TeamGreen")
+scale = Vector3(0.9, 0.92, 0.9)
+
+[node name="Head" type="MeshInstance3D" parent="Wicketkeeper"]
+position = Vector3(0, 1.9, 0)
+mesh = SubResource("PlayerHead")
+material_override = SubResource("Mat_White")
+
+[node name="Umpire" type="Node3D" parent="."]
+position = Vector3(3.2, 0, 0)
+
+[node name="Body" type="MeshInstance3D" parent="Umpire"]
+position = Vector3(0, 1.05, 0)
+mesh = SubResource("PlayerBody")
+material_override = SubResource("Mat_Umpire")
+
+[node name="Head" type="MeshInstance3D" parent="Umpire"]
+position = Vector3(0, 2.0, 0)
+mesh = SubResource("PlayerHead")
 material_override = SubResource("Mat_White")
 
 [node name="BowlerStumps" type="Node3D" parent="."]
