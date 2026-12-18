@@ -1,7 +1,8 @@
 extends Control
 class_name MatchHUD
 
-signal replay_requested
+signal play_again_requested
+signal main_menu_requested
 signal bowl_requested
 
 @onready var safe_frame: Control = $SafeFrame
@@ -20,6 +21,11 @@ signal bowl_requested
 @onready var fps_value: Label = $SafeFrame/BottomBar/Controls/DebugGroup/FPSValue
 
 var feedback_tween: Tween
+@onready var tracker: HBoxContainer = $SafeFrame/BallTracker
+@onready var summary_label: Label = $SafeFrame/ResultOverlay/ResultCard/ResultContent/MatchSummary
+var tracker_over_index: int = -1
+var tracker_marks: Array[String] = []
+var tracker_signature: String = ""
 
 func _ready() -> void:
 	_apply_safe_area()
@@ -61,6 +67,7 @@ func update_match_state(manager: MatchManager) -> void:
 		target_label.text = "TARGET %d  •  RR %.1f" % [manager.target, manager.get_required_rate()]
 	else:
 		target_label.text = "3 OVERS  •  %d WKTS" % manager.config.wicket_limit
+	_update_ball_tracker(manager)
 	if manager.state == MatchManager.MatchState.MATCH_END:
 		show_result(manager.result_text)
 
@@ -80,13 +87,62 @@ func _hide_timing_feedback() -> void:
 
 func show_result(message: String) -> void:
 	result_label.text = message
+	summary_label.text = ""
 	result_overlay.visible = true
+
+func show_result_summary(manager: MatchManager, boundaries: Array[int]) -> void:
+	result_label.text = manager.result_text
+	var first_rr: float = _run_rate(manager.innings_scores[0], manager.innings_legal_balls[0])
+	var second_rr: float = _run_rate(manager.innings_scores[1], manager.innings_legal_balls[1])
+	summary_label.text = "TEAM 1 %d/%d • %s ov • %d boundaries • RR %.2f\nTEAM 2 %d/%d • %s ov • %d boundaries • RR %.2f" % [
+		manager.innings_scores[0], manager.innings_wickets[0], _overs(manager.innings_legal_balls[0]), boundaries[0], first_rr,
+		manager.innings_scores[1], manager.innings_wickets[1], _overs(manager.innings_legal_balls[1]), boundaries[1], second_rr
+	]
+	result_overlay.visible = true
+
+func _run_rate(runs: int, legal_balls: int) -> float:
+	return float(runs) * 6.0 / float(legal_balls) if legal_balls > 0 else 0.0
+
+func _overs(legal_balls: int) -> String:
+	return "%d.%d" % [legal_balls / 6, legal_balls % 6]
+
+func _update_ball_tracker(manager: MatchManager) -> void:
+	var balls_for_over: int = manager.get_legal_balls()
+	if manager.state == MatchManager.MatchState.BALL_RESULT and bool(manager.last_delivery.get("legal", true)) and balls_for_over > 0:
+		balls_for_over -= 1
+	var over_index: int = balls_for_over / 6
+	if over_index != tracker_over_index:
+		tracker_over_index = over_index
+		tracker_marks.clear()
+		tracker_signature = ""
+	if manager.state != MatchManager.MatchState.BALL_RESULT:
+		return
+	var signature: String = "%d:%d:%d:%d" % [manager.get_current_score(), manager.get_current_wickets(), int(manager.last_delivery.get("total_runs", 0)), int(manager.last_delivery.get("legal", true))]
+	if signature == tracker_signature:
+		return
+	tracker_signature = signature
+	var mark: String = str(manager.last_delivery.get("total_runs", 0))
+	if bool(manager.last_delivery.get("wicket", false)):
+		mark = "W"
+	elif bool(manager.last_delivery.get("wide", false)):
+		mark = "Wd"
+	elif bool(manager.last_delivery.get("no_ball", false)):
+		mark = "Nb"
+	tracker_marks.append(mark)
+	while tracker_marks.size() > 6:
+		tracker_marks.pop_front()
+	for index in range(6):
+		var cell: Label = tracker.get_child(index) as Label
+		cell.text = tracker_marks[index] if index < tracker_marks.size() else "·"
 
 func hide_result() -> void:
 	result_overlay.visible = false
 
 func _on_replay_pressed() -> void:
-	replay_requested.emit()
+	play_again_requested.emit()
+
+func _on_main_menu_pressed() -> void:
+	main_menu_requested.emit()
 
 func set_bowling_mode(enabled: bool) -> void:
 	bowl_button.visible = enabled

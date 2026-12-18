@@ -67,6 +67,12 @@ size_flags_horizontal = 4
 theme_override_font_sizes/font_size = 30
 text = "PLAY VS COMPUTER"
 
+[node name="OversInfo" type="Label" parent="SafeMargin/MenuContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "MATCH FORMAT  •  3 OVERS  •  2 WICKETS"
+horizontal_alignment = 1
+
 [node name="OnlineRow" type="HBoxContainer" parent="SafeMargin/MenuContent"]
 layout_mode = 2
 alignment = 1
@@ -84,4 +90,20 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 18
 text = "COMING SOON"
 
+[node name="SettingsButton" type="Button" parent="SafeMargin/MenuContent"]
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "SETTINGS"
+
+[node name="QuitButton" type="Button" parent="SafeMargin/MenuContent"]
+custom_minimum_size = Vector2(280, 60)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_font_sizes/font_size = 20
+text = "QUIT"
+
 [connection signal="pressed" from="SafeMargin/MenuContent/PlayButton" to="." method="_on_play_pressed"]
+[connection signal="pressed" from="SafeMargin/MenuContent/SettingsButton" to="." method="_on_settings_pressed"]
+[connection signal="pressed" from="SafeMargin/MenuContent/QuitButton" to="." method="_on_quit_pressed"]

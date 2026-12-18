@@ -13,8 +13,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: android-release-${{ github.ref }}
-  cancel-in-progress: false
+  group: android-release-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: true
 
 env:
   GODOT_VERSION: "4.5.1"
@@ -253,6 +253,12 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_hud_layout.gd
+
+      - name: Validate Phase 2 presentation and audio
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_phase2_presentation.gd
 
       - name: Export debug APK
         shell: bash

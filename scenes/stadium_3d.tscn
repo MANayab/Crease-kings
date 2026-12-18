@@ -1,19 +1,40 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=39 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/stadium_view.gd" id="1_view"]
 
+[sub_resource type="ProceduralSkyMaterial" id="StadiumSkyMaterial"]
+sky_top_color = Color(0.08, 0.24, 0.48, 1)
+sky_horizon_color = Color(0.55, 0.78, 0.9, 1)
+ground_bottom_color = Color(0.06, 0.16, 0.1, 1)
+ground_horizon_color = Color(0.28, 0.43, 0.3, 1)
+sun_angle_max = 18.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="StadiumSky"]
+sky_material = SubResource("StadiumSkyMaterial")
+
 [sub_resource type="Environment" id="StadiumEnvironment"]
-background_mode = 1
-background_color = Color(0.10, 0.19, 0.24, 1)
+background_mode = 2
+background_sky = SubResource("StadiumSky")
 ambient_light_source = 2
 ambient_light_color = Color(0.72, 0.78, 0.84, 1)
 ambient_light_energy = 0.9
 
 [sub_resource type="StandardMaterial3D" id="Mat_Grass"]
-albedo_color = Color(0.12, 0.31, 0.16, 1)
+albedo_color = Color(0.15, 0.43, 0.2, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="Mat_GrassStripeA"]
+albedo_color = Color(0.19, 0.48, 0.23, 1)
+roughness = 0.96
+
+[sub_resource type="StandardMaterial3D" id="Mat_GrassStripeB"]
+albedo_color = Color(0.12, 0.38, 0.17, 1)
+roughness = 0.96
 
 [sub_resource type="StandardMaterial3D" id="Mat_Pitch"]
-albedo_color = Color(0.68, 0.55, 0.37, 1)
+albedo_color = Color(0.42, 0.31, 0.21, 1)
+roughness = 1.0
 
 [sub_resource type="StandardMaterial3D" id="Mat_White"]
 albedo_color = Color(0.92, 0.92, 0.84, 1)
@@ -116,6 +137,39 @@ albedo_color = Color(0.08, 0.55, 0.28, 1)
 
 [sub_resource type="StandardMaterial3D" id="Mat_Umpire"]
 albedo_color = Color(0.12, 0.12, 0.14, 1)
+
+[sub_resource type="FastNoiseLite" id="CrowdNoise"]
+noise_type = 3
+frequency = 0.12
+
+[sub_resource type="NoiseTexture2D" id="CrowdTexture"]
+width = 128
+height = 32
+seamless = true
+noise = SubResource("CrowdNoise")
+
+[sub_resource type="StandardMaterial3D" id="Mat_Stand"]
+albedo_color = Color(0.24, 0.29, 0.31, 1)
+
+[sub_resource type="StandardMaterial3D" id="Mat_Crowd"]
+albedo_texture = SubResource("CrowdTexture")
+roughness = 1.0
+
+[sub_resource type="StandardMaterial3D" id="Mat_AdBoard"]
+albedo_color = Color(0.92, 0.83, 0.43, 1)
+roughness = 0.8
+
+[sub_resource type="PlaneMesh" id="MowingStripMesh"]
+size = Vector2(5.5, 70.0)
+
+[sub_resource type="BoxMesh" id="StandMesh"]
+size = Vector3(44, 3.0, 2.5)
+
+[sub_resource type="BoxMesh" id="CrowdPanelMesh"]
+size = Vector3(42, 1.7, 0.18)
+
+[sub_resource type="BoxMesh" id="AdBoardMesh"]
+size = Vector3(1.0, 2.1, 18.0)
 
 [sub_resource type="StandardMaterial3D" id="Mat_Active"]
 albedo_color = Color(1, 0.82, 0.12, 1)
@@ -359,6 +413,123 @@ visible = false
 mesh = SubResource("BallTrailMesh")
 material_override = SubResource("Mat_BallTrail")
 scale = Vector3(0.58, 0.58, 0.58)
+
+
+[node name="MowingStripes" type="Node3D" parent="."]
+
+[node name="Stripe01" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-35, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe02" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-29.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe03" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-24, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe04" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-18.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe05" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-13, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe06" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-7.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe07" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(-2, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe08" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(3.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe09" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(9, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe10" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(14.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe11" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(20, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="Stripe12" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(25.5, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeB")
+cast_shadow = 0
+
+[node name="Stripe13" type="MeshInstance3D" parent="MowingStripes"]
+position = Vector3(31, -0.105, 0)
+mesh = SubResource("MowingStripMesh")
+material_override = SubResource("Mat_GrassStripeA")
+cast_shadow = 0
+
+[node name="NorthStand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5, -37)
+mesh = SubResource("StandMesh")
+material_override = SubResource("Mat_Stand")
+cast_shadow = 0
+
+[node name="NorthCrowd" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.7, -35.65)
+mesh = SubResource("CrowdPanelMesh")
+material_override = SubResource("Mat_Crowd")
+cast_shadow = 0
+
+[node name="SouthStand" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.5, 37)
+mesh = SubResource("StandMesh")
+material_override = SubResource("Mat_Stand")
+cast_shadow = 0
+
+[node name="SouthCrowd" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.7, 35.65)
+mesh = SubResource("CrowdPanelMesh")
+material_override = SubResource("Mat_Crowd")
+cast_shadow = 0
+
+[node name="WestAdvertBoard" type="MeshInstance3D" parent="."]
+position = Vector3(-34, 1.1, 0)
+mesh = SubResource("AdBoardMesh")
+material_override = SubResource("Mat_AdBoard")
+cast_shadow = 0
+
+[node name="EastAdvertBoard" type="MeshInstance3D" parent="."]
+position = Vector3(34, 1.1, 0)
+mesh = SubResource("AdBoardMesh")
+material_override = SubResource("Mat_AdBoard")
+cast_shadow = 0
 
 [node name="GameplayCamera" type="Camera3D" parent="."]
 position = Vector3(0, 25, -34)
