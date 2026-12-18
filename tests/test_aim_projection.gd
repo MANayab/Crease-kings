@@ -23,9 +23,16 @@ func _run_projection_checks() -> void:
 		]
 		for touch: Vector2 in samples:
 			var point: Vector3 = Bowling.project_touch_to_pitch(camera, touch)
-			assert(point.is_finite(), "Touch ray must intersect the pitch at %s for %s" % [touch, viewport_size])
-			assert(point.x >= -4.5 and point.x <= 4.5, "Projected aim X must be clamped inside pitch")
-			assert(point.z >= -12.0 and point.z <= 12.0, "Projected aim Z must be clamped inside pitch")
+			if not point.is_finite():
+				_fail("Touch ray missed pitch at %s for %s" % [touch, viewport_size])
+				return
+			if point.x < -4.5 or point.x > 4.5 or point.z < -12.0 or point.z > 12.0:
+				_fail("Projected aim escaped pitch bounds: %s" % point)
+				return
 		print("AIM_PROJECTION_RATIO_PASSED %dx%d" % [viewport_size.x, viewport_size.y])
 	print("AIM_PROJECTION_TESTS_PASSED")
 	quit(0)
+
+func _fail(message: String) -> void:
+	push_error(message)
+	quit(1)
