@@ -43,8 +43,9 @@ func _process(_delta: float) -> void:
 func _apply_safe_area() -> void:
 	if not OS.has_feature("android"):
 		return
-	var screen_size: Vector2i = DisplayServer.screen_get_size()
-	var safe_area: Rect2i = DisplayServer.get_display_safe_area()
+	_apply_safe_area_rect(DisplayServer.screen_get_size(), DisplayServer.get_display_safe_area())
+
+func _apply_safe_area_rect(screen_size: Vector2i, safe_area: Rect2i) -> void:
 	if screen_size.x <= 0 or screen_size.y <= 0 or safe_area.size.x <= 0 or safe_area.size.y <= 0:
 		return
 	var inset: float = 0.012
