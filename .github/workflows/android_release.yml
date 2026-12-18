@@ -209,6 +209,12 @@ jobs:
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_stadium_scene.gd
 
+      - name: Validate touch-to-pitch aim projection
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_aim_projection.gd
+
       - name: Run headless match rules tests
         shell: bash
         run: |

@@ -11,13 +11,13 @@ signal bowl_requested
 @onready var timing_label: Label = $SafeFrame/TimingFeedback
 @onready var result_overlay: ColorRect = $SafeFrame/ResultOverlay
 @onready var result_label: Label = $SafeFrame/ResultOverlay/ResultCard/ResultContent/ResultText
-@onready var bowl_button: Button = $SafeFrame/BottomBar/BowlButton
+@onready var bowl_button: Button = $SafeFrame/BottomBar/Controls/BowlButton
 @onready var instruction_label: Label = $SafeFrame/Instruction
-@onready var delivery_selector: OptionButton = $SafeFrame/BottomBar/DeliverySelector
-@onready var pace_slider: HSlider = $SafeFrame/BottomBar/PaceSlider
-@onready var pace_value: Label = $SafeFrame/BottomBar/PaceValue
-@onready var debug_toggle: CheckButton = $SafeFrame/BottomBar/DebugGroup/DebugToggle
-@onready var fps_value: Label = $SafeFrame/BottomBar/DebugGroup/FPSValue
+@onready var delivery_selector: OptionButton = $SafeFrame/BottomBar/Controls/DeliverySelector
+@onready var pace_slider: HSlider = $SafeFrame/BottomBar/Controls/PaceSlider
+@onready var pace_value: Label = $SafeFrame/BottomBar/Controls/PaceValue
+@onready var debug_toggle: CheckButton = $SafeFrame/BottomBar/Controls/DebugGroup/DebugToggle
+@onready var fps_value: Label = $SafeFrame/BottomBar/Controls/DebugGroup/FPSValue
 
 var feedback_tween: Tween
 

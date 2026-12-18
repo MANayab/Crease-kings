@@ -2,6 +2,17 @@
 
 [ext_resource type="Script" path="res://scripts/ui/match_hud.gd" id="1_hud"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_BottomBar"]
+bg_color = Color(0.015, 0.025, 0.035, 0.82)
+corner_radius_top_left = 16
+corner_radius_top_right = 16
+corner_radius_bottom_left = 16
+corner_radius_bottom_right = 16
+content_margin_left = 14.0
+content_margin_top = 8.0
+content_margin_right = 14.0
+content_margin_bottom = 8.0
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_Panel"]
 bg_color = Color(0.035, 0.09, 0.075, 0.94)
 corner_radius_top_left = 12
@@ -81,11 +92,11 @@ vertical_alignment = 1
 
 [node name="TimingFeedback" type="Label" parent="SafeFrame"]
 layout_mode = 1
-anchor_left = 0.32
-anchor_top = 0.16
-anchor_right = 0.68
-anchor_bottom = 0.27
-theme_override_font_sizes/font_size = 38
+anchor_left = 0.38
+anchor_top = 0.12
+anchor_right = 0.62
+anchor_bottom = 0.19
+theme_override_font_sizes/font_size = 24
 text = ""
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -102,12 +113,16 @@ text = "TAP THE PITCH TO AIM • PRESS BOWL"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="BottomBar" type="HBoxContainer" parent="SafeFrame"]
+[node name="BottomBar" type="PanelContainer" parent="SafeFrame"]
 layout_mode = 1
 anchor_left = 0.0
 anchor_top = 0.815
 anchor_right = 1.0
 anchor_bottom = 1.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_BottomBar")
+
+[node name="Controls" type="HBoxContainer" parent="SafeFrame/BottomBar/Controls"]
+layout_mode = 2
 theme_override_constants/separation = 10
 alignment = 1
 
@@ -139,14 +154,14 @@ vertical_alignment = 1
 layout_mode = 2
 theme_override_constants/separation = 4
 
-[node name="DebugToggle" type="CheckButton" parent="SafeFrame/BottomBar/DebugGroup"]
+[node name="DebugToggle" type="CheckButton" parent="SafeFrame/BottomBar/Controls/DebugGroup"]
 custom_minimum_size = Vector2(78, 64)
 layout_mode = 2
 theme_override_font_sizes/font_size = 17
 text = "FPS"
 button_pressed = false
 
-[node name="FPSValue" type="Label" parent="SafeFrame/BottomBar/DebugGroup"]
+[node name="FPSValue" type="Label" parent="SafeFrame/BottomBar/Controls/DebugGroup"]
 visible = false
 custom_minimum_size = Vector2(96, 64)
 layout_mode = 2
@@ -200,7 +215,7 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "PLAY AGAIN"
 
-[connection signal="pressed" from="SafeFrame/BottomBar/BowlButton" to="." method="_on_bowl_button_pressed"]
-[connection signal="value_changed" from="SafeFrame/BottomBar/PaceSlider" to="." method="_on_pace_changed"]
-[connection signal="toggled" from="SafeFrame/BottomBar/DebugGroup/DebugToggle" to="." method="_on_debug_toggled"]
+[connection signal="pressed" from="SafeFrame/BottomBar/Controls/BowlButton" to="." method="_on_bowl_button_pressed"]
+[connection signal="value_changed" from="SafeFrame/BottomBar/Controls/PaceSlider" to="." method="_on_pace_changed"]
+[connection signal="toggled" from="SafeFrame/BottomBar/Controls/DebugGroup/DebugToggle" to="." method="_on_debug_toggled"]
 [connection signal="pressed" from="SafeFrame/ResultOverlay/ResultCard/ResultContent/ReplayButton" to="." method="_on_replay_pressed"]
