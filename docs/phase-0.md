@@ -23,7 +23,7 @@ Workflow: `.github/workflows/android_release.yml`
 - Exports `CricketLeague-debug.apk` and `CricketLeague-release.aab`.
 - Uploads both as workflow artifacts.
 - On a tag, attaches both files to that GitHub Release.
-- Release signing secrets are required for every run because the workflow always produces the signed AAB.
+- Release signing secrets are required for every run because the workflow always produces the signed AAB. The workflow supplies signing paths and credentials through Godot’s documented `GODOT_ANDROID_KEYSTORE_*` environment variables; it does not write secrets into the committed preset.
 
 ## Required GitHub Actions secrets
 
@@ -83,7 +83,7 @@ Copy the contents of the `.b64` file into `ANDROID_GP_KEYSTORE_BASE64`. Set the 
 
 ## Offline-play network audit
 
-The Phase 0 project contains no HTTPRequest nodes, multiplayer peer, backend client, analytics SDK, or network calls. The Internet permission is not enabled by this scaffold. Phase 1 offline mode therefore has no network dependency; if Phase 3 later needs Internet permission, add it deliberately and keep offline match execution independent of connectivity.
+The Phase 0 project contains no HTTPRequest nodes, multiplayer peer, backend client, analytics SDK, or network calls. Both Android export presets explicitly set `permissions/internet=false`. Phase 1 offline mode therefore has no network dependency; if Phase 3 later needs Internet permission, add it deliberately and keep offline match execution independent of connectivity.
 
 ## Version and scope notes
 
