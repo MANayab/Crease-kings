@@ -15,8 +15,7 @@ func _run() -> void:
 	manager.target = 100
 	manager.state = MatchRules.MatchState.BOWLING
 	var bowling: BowlingController = session.get_node("BowlingController")
-	bowling.set_ai_delivery(Vector2(0.0, 0.5), BowlingController.DeliveryType.PACE, 27.0)
-	session.call_deferred("_launch_delivery")
+	session.call_deferred("_begin_next_delivery")
 	await create_timer(1.8).timeout
 	var batting: BattingController = session.get_node("BattingController")
 	if not batting.delivery_active:
@@ -28,6 +27,13 @@ func _run() -> void:
 		return
 	if absf(ball.position.z - 10.5) > 1.0:
 		_fail("Ball did not remain at the batter contact point: %s" % ball.position)
+		return
+	if absf(ball.position.x) > 1.5:
+		_fail("AI delivery line is outside the batter's reachable contact area: %s" % ball.position)
+		return
+	var batting_camera: Camera3D = session.get_node("Stadium3D/GameplayCamera")
+	if batting_camera.global_position.y > 3.8 or batting_camera.global_position.z > 20.0:
+		_fail("Batting camera must be low and close behind the batter")
 		return
 	batting.expected_contact_time_ms = float(Time.get_ticks_msec())
 	var press := InputEventScreenTouch.new()

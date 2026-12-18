@@ -34,8 +34,8 @@ height = 1.05
 radial_segments = 10
 
 [sub_resource type="SphereMesh" id="BallMesh"]
-radius = 0.22
-height = 0.44
+radius = 0.42
+height = 0.84
 radial_segments = 16
 rings = 10
 
