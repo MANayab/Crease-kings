@@ -172,6 +172,7 @@ material_override = SubResource("Mat_Player")
 
 [node name="ActiveRing" type="MeshInstance3D" parent="Bowler"]
 position = Vector3(0, 0.08, 0)
+rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("TargetMarkerMesh")
 material_override = SubResource("Mat_Active")
 scale = Vector3(1.35, 0.3, 1.35)
@@ -209,12 +210,13 @@ material_override = SubResource("Mat_White")
 
 [node name="ActiveRing" type="MeshInstance3D" parent="Batter"]
 position = Vector3(0, 0.08, 0)
+rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("TargetMarkerMesh")
 material_override = SubResource("Mat_Active")
 scale = Vector3(1.35, 0.3, 1.35)
 
 [node name="Wicketkeeper" type="Node3D" parent="."]
-position = Vector3(0, 0, 15.8)
+position = Vector3(2.2, 0, 15.8)
 
 [node name="Body" type="MeshInstance3D" parent="Wicketkeeper"]
 position = Vector3(0, 1.0, 0)
