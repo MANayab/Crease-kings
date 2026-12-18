@@ -1,0 +1,208 @@
+name: Android builds
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  GODOT_VERSION: "4.5.2"
+  GODOT_RELEASE: "4.5.2-stable"
+  ANDROID_HOME: /usr/local/lib/android/sdk
+  ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
+
+jobs:
+  android:
+    name: Export APK and AAB
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android SDK packages
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager --install \
+            "platform-tools" \
+            "platforms;android-36" \
+            "build-tools;36.0.0" \
+            "ndk;27.2.12479018"
+          yes | sdkmanager --licenses >/dev/null
+
+      - name: Cache Godot editor and export templates
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ runner.os }}-${{ env.GODOT_RELEASE }}-android-v1
+
+      - name: Download Godot editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.cache/godot" "$HOME/.local/share/godot/export_templates"
+          GODOT_ZIP="$HOME/.cache/godot/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip"
+          TEMPLATE_TPZ="$HOME/.cache/godot/Godot_v${GODOT_VERSION}-stable_export_templates.tpz"
+          if [[ ! -s "$GODOT_ZIP" ]]; then
+            curl --fail --location --retry 3 \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_VERSION}-stable_linux.x86_64.zip" \
+              --output "$GODOT_ZIP"
+          fi
+          if [[ ! -s "$TEMPLATE_TPZ" ]]; then
+            curl --fail --location --retry 3 \
+              "https://github.com/godotengine/godot/releases/download/${GODOT_RELEASE}/Godot_v${GODOT_VERSION}-stable_export_templates.tpz" \
+              --output "$TEMPLATE_TPZ"
+          fi
+          mkdir -p "$RUNNER_TEMP/godot-bin" "$RUNNER_TEMP/godot-templates"
+          unzip -q -o "$GODOT_ZIP" -d "$RUNNER_TEMP/godot-bin"
+          install -m 0755 "$RUNNER_TEMP/godot-bin/Godot_v${GODOT_VERSION}-stable_linux.x86_64" "$RUNNER_TEMP/godot"
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+          unzip -q -o "$TEMPLATE_TPZ" -d "$RUNNER_TEMP/godot-templates"
+          TEMPLATE_DIR="$HOME/.local/share/godot/export_templates/${GODOT_VERSION}.stable"
+          mkdir -p "$TEMPLATE_DIR"
+          cp -a "$RUNNER_TEMP/godot-templates/templates/." "$TEMPLATE_DIR/"
+          "$RUNNER_TEMP/godot" --version
+
+      - name: Cache Gradle dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+          restore-keys: |
+            gradle-${{ runner.os }}-
+
+      - name: Configure Godot Android editor settings
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
+          EOF
+
+      - name: Prepare signing keys and inject release settings
+        shell: bash
+        env:
+          ANDROID_GP_KEYSTORE_BASE64: ${{ secrets.ANDROID_GP_KEYSTORE_BASE64 }}
+          ANDROID_GP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_GP_KEYSTORE_PASSWORD }}
+          ANDROID_GP_KEYALIAS_NAME: ${{ secrets.ANDROID_GP_KEYALIAS_NAME }}
+        run: |
+          set -euo pipefail
+          : "${ANDROID_GP_KEYSTORE_BASE64:?Missing ANDROID_GP_KEYSTORE_BASE64 secret}"
+          : "${ANDROID_GP_KEYSTORE_PASSWORD:?Missing ANDROID_GP_KEYSTORE_PASSWORD secret}"
+          : "${ANDROID_GP_KEYALIAS_NAME:?Missing ANDROID_GP_KEYALIAS_NAME secret}"
+
+          DEBUG_KEYSTORE="$RUNNER_TEMP/cricket-league-debug.keystore"
+          RELEASE_KEYSTORE="$RUNNER_TEMP/cricket-league-upload.keystore"
+          keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" \
+            -storepass android -keypass android -alias androiddebugkey \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
+
+          printf '%s' "$ANDROID_GP_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE"
+          test -s "$RELEASE_KEYSTORE"
+          keytool -list -keystore "$RELEASE_KEYSTORE" \
+            -storepass "$ANDROID_GP_KEYSTORE_PASSWORD" \
+            -alias "$ANDROID_GP_KEYALIAS_NAME" >/dev/null
+
+          export DEBUG_KEYSTORE RELEASE_KEYSTORE
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          path = Path("export_presets.cfg")
+          text = path.read_text(encoding="utf-8")
+          replacements = {
+              'keystore/debug=""': 'keystore/debug=' + json.dumps(os.environ["DEBUG_KEYSTORE"]),
+              'keystore/release=""': 'keystore/release=' + json.dumps(os.environ["RELEASE_KEYSTORE"]),
+              'keystore/release_user=""': 'keystore/release_user=' + json.dumps(os.environ["ANDROID_GP_KEYALIAS_NAME"]),
+              'keystore/release_password=""': 'keystore/release_password=' + json.dumps(os.environ["ANDROID_GP_KEYSTORE_PASSWORD"]),
+          }
+          for old, new in replacements.items():
+              if old not in text:
+                  raise SystemExit(f"Expected export preset setting not found: {old.split('=')[0]}")
+              text = text.replace(old, new)
+          path.write_text(text, encoding="utf-8")
+          PY
+
+      - name: Import project resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path "$GITHUB_WORKSPACE" --import
+
+      - name: Install Android Gradle build template
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --editor --path "$GITHUB_WORKSPACE" --install-android-build-template
+          test -f android/build/build.gradle
+
+      - name: Validate launch scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3
+
+      - name: Export debug APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p build
+          godot --headless --path "$GITHUB_WORKSPACE" \
+            --export-debug "Android APK" "$GITHUB_WORKSPACE/build/CricketLeague-debug.apk"
+          test -s build/CricketLeague-debug.apk
+
+      - name: Export signed Google Play AAB
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" \
+            --export-release "Android - Google Play" "$GITHUB_WORKSPACE/build/CricketLeague-release.aab"
+          test -s build/CricketLeague-release.aab
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CricketLeague-Android
+          path: |
+            build/CricketLeague-debug.apk
+            build/CricketLeague-release.aab
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Attach builds to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            build/CricketLeague-debug.apk
+            build/CricketLeague-release.aab
+          fail_on_unmatched_files: true
