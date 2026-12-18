@@ -1,7 +1,7 @@
 extends Control
 class_name MatchHUD
 
-signal replay_requested
+signal play_again_requested
 signal main_menu_requested
 signal bowl_requested
 
@@ -94,7 +94,7 @@ func show_result_summary(manager: MatchManager, boundaries: Array[int]) -> void:
 	result_label.text = manager.result_text
 	var first_rr: float = _run_rate(manager.innings_scores[0], manager.innings_legal_balls[0])
 	var second_rr: float = _run_rate(manager.innings_scores[1], manager.innings_legal_balls[1])
-	summary_label.text = "TEAM 1 %d/%d • %s ov • %d boundaries • RR %.2f\\nTEAM 2 %d/%d • %s ov • %d boundaries • RR %.2f" % [
+	summary_label.text = "TEAM 1 %d/%d • %s ov • %d boundaries • RR %.2f\nTEAM 2 %d/%d • %s ov • %d boundaries • RR %.2f" % [
 		manager.innings_scores[0], manager.innings_wickets[0], _overs(manager.innings_legal_balls[0]), boundaries[0], first_rr,
 		manager.innings_scores[1], manager.innings_wickets[1], _overs(manager.innings_legal_balls[1]), boundaries[1], second_rr
 	]
@@ -136,7 +136,7 @@ func hide_result() -> void:
 	result_overlay.visible = false
 
 func _on_replay_pressed() -> void:
-	replay_requested.emit()
+	play_again_requested.emit()
 
 func _on_main_menu_pressed() -> void:
 	main_menu_requested.emit()

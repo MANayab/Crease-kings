@@ -44,6 +44,8 @@ func set_effects_volume(value: float) -> void:
 func set_music_volume(value: float) -> void:
 	music_volume = clampf(value, 0.0, 1.0)
 	save_settings()
+	if ambience_player != null and is_instance_valid(ambience_player):
+		ambience_player.volume_db = linear_to_db(maxf(0.001, music_volume))
 
 func set_muted(value: bool) -> void:
 	muted = value
@@ -54,6 +56,12 @@ func _apply_volumes() -> void:
 	if bus >= 0:
 		AudioServer.set_bus_mute(bus, muted)
 		AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(0.001, master_volume)))
+	if ambience_player != null and is_instance_valid(ambience_player):
+		ambience_player.volume_db = linear_to_db(maxf(0.001, music_volume))
+		if muted:
+			ambience_player.stop()
+		elif not ambience_player.playing:
+			ambience_player.play()
 
 func _play(stream: AudioStream, volume: float = 1.0) -> void:
 	if muted or stream == null:

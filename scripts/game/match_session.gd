@@ -41,7 +41,7 @@ func _ready() -> void:
 			computer.set_difficulty(OpponentController.Difficulty.HARD)
 	computer.set_seed(match_seed)
 	hud.bowl_requested.connect(_on_bowl_requested)
-	hud.replay_requested.connect(_on_replay_requested)
+	hud.play_again_requested.connect(_on_play_again_requested)
 	hud.main_menu_requested.connect(_on_replay_requested)
 	batting.shot_resolved.connect(_on_shot_resolved)
 	batting.timing_feedback.connect(hud.show_timing_feedback)
@@ -349,3 +349,6 @@ func _reset_character_poses() -> void:
 			child.rotation_degrees = Vector3.ZERO
 	$Stadium3D/BatterBails.position = Vector3(0.0, 1.13, 11.0)
 	$Stadium3D/BatterBails.rotation_degrees = Vector3(0.0, 0.0, 90.0)
+
+func _on_play_again_requested() -> void:
+	get_tree().change_scene_to_file("res://scenes/match.tscn")
