@@ -103,29 +103,21 @@ func set_ai_delivery(normalized_target: Vector2, delivery: DeliveryType, selecte
 	set_delivery(delivery, selected_pace)
 
 func get_bounce_target() -> Vector3:
-	var desired := Vector2(pitch_target.x * TARGET_X_LIMIT, lerpf(TARGET_Z_MIN, TARGET_Z_MAX, pitch_target.y))
-	var release_ground := Vector2(RELEASE_POSITION.x, RELEASE_POSITION.z)
-	var offset: Vector2 = desired - release_ground
-	var max_time: float = sqrt(2.0 * (RELEASE_POSITION.y - BALL_RADIUS) / GRAVITY)
-	var max_distance: float = pace * max_time * 0.94
-	if offset.length() > max_distance:
-		desired = release_ground + offset.normalized() * max_distance
-		set_target(Vector2(clampf(desired.x / TARGET_X_LIMIT, -1.0, 1.0), clampf((desired.y - TARGET_Z_MIN) / (TARGET_Z_MAX - TARGET_Z_MIN), 0.0, 1.0)))
-	return Vector3(desired.x, 0.0, desired.y)
+	var target := Vector2(
+		pitch_target.x * TARGET_X_LIMIT,
+		lerpf(TARGET_Z_MIN, TARGET_Z_MAX, pitch_target.y)
+	)
+	return Vector3(target.x, 0.0, target.y)
 
 func _solve_flight_time(horizontal_distance: float) -> float:
-	var maximum_time: float = sqrt(2.0 * (RELEASE_POSITION.y - BALL_RADIUS) / GRAVITY)
-	var low: float = 0.05
-	var high: float = maximum_time
-	for _iteration in range(48):
-		var candidate: float = (low + high) * 0.5
-		var vertical_speed: float = (BALL_RADIUS - RELEASE_POSITION.y + 0.5 * GRAVITY * candidate * candidate) / candidate
-		var total_speed: float = Vector2(horizontal_distance / candidate, vertical_speed).length()
-		if total_speed > pace:
-			low = candidate
-		else:
-			high = candidate
-	return (low + high) * 0.5
+	var height: float = RELEASE_POSITION.y - BALL_RADIUS
+	var half_gravity: float = 0.5 * GRAVITY
+	var coefficient: float = pace * pace + 2.0 * half_gravity * height
+	var discriminant: float = coefficient * coefficient - 4.0 * half_gravity * half_gravity * (height * height + horizontal_distance * horizontal_distance)
+	if discriminant < 0.0:
+		return sqrt(2.0 * height / GRAVITY)
+	var time_squared: float = (coefficient - sqrt(discriminant)) / (2.0 * half_gravity * half_gravity)
+	return sqrt(maxf(time_squared, 0.0025))
 
 func get_delivery_parameters(seed: int) -> Dictionary:
 	var bounce_target: Vector3 = get_bounce_target()

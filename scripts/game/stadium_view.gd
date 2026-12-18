@@ -33,12 +33,14 @@ func set_bowling_view(animated: bool = true) -> void:
 	following_ball = false
 	$Bowler/ActiveRing.visible = true
 	$Batter/ActiveRing.visible = false
+	aim_line.visible = true
 	_move_camera(BOWLING_POSITION, BOWLING_LOOK_AT, animated)
 
 func set_batting_view(animated: bool = true) -> void:
 	following_ball = false
 	$Bowler/ActiveRing.visible = false
 	$Batter/ActiveRing.visible = true
+	aim_line.visible = false
 	_move_camera(BATTING_POSITION, BATTING_LOOK_AT, animated)
 
 func set_aim_target(target: Vector3) -> void:

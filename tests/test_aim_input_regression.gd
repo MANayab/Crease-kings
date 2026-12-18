@@ -37,8 +37,11 @@ func _run() -> void:
 		failures.append("Screen drag did not update the selected aim")
 	if match.get_node_or_null("Stadium3D/AimLine") == null:
 		failures.append("Bowler-to-target aim line is missing")
+	var chosen_target: Vector2 = bowling.pitch_target
 	bowling.set_delivery(Bowling.DeliveryType.PACE, 27.0)
 	var delivery: Dictionary = bowling.get_delivery_parameters(1234)
+	if bowling.pitch_target.distance_to(chosen_target) > 0.001:
+		failures.append("BOWL changed the player's selected aim instead of preserving it")
 	var delivered_target: Vector3 = delivery.bounce_target
 	var displayed_target := Vector3(bowling.pitch_target.x * 4.5, 0.0, lerpf(-12.0, 12.0, bowling.pitch_target.y))
 	if Vector2(delivered_target.x - displayed_target.x, delivered_target.z - displayed_target.z).length() > 0.02:
