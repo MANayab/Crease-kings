@@ -47,7 +47,9 @@ jobs:
             "platforms;android-36" \
             "build-tools;36.0.0" \
             "ndk;27.2.12479018"
+          set +o pipefail
           yes | sdkmanager --licenses >/dev/null
+          set -o pipefail
 
       - name: Cache Godot editor and export templates
         uses: actions/cache@v4
@@ -131,26 +133,14 @@ jobs:
             -storepass "$ANDROID_GP_KEYSTORE_PASSWORD" \
             -alias "$ANDROID_GP_KEYALIAS_NAME" >/dev/null
 
-          export DEBUG_KEYSTORE RELEASE_KEYSTORE
-          python3 - <<'PY'
-          import json
-          import os
-          from pathlib import Path
-
-          path = Path("export_presets.cfg")
-          text = path.read_text(encoding="utf-8")
-          replacements = {
-              'keystore/debug=""': 'keystore/debug=' + json.dumps(os.environ["DEBUG_KEYSTORE"]),
-              'keystore/release=""': 'keystore/release=' + json.dumps(os.environ["RELEASE_KEYSTORE"]),
-              'keystore/release_user=""': 'keystore/release_user=' + json.dumps(os.environ["ANDROID_GP_KEYALIAS_NAME"]),
-              'keystore/release_password=""': 'keystore/release_password=' + json.dumps(os.environ["ANDROID_GP_KEYSTORE_PASSWORD"]),
-          }
-          for old, new in replacements.items():
-              if old not in text:
-                  raise SystemExit(f"Expected export preset setting not found: {old.split('=')[0]}")
-              text = text.replace(old, new)
-          path.write_text(text, encoding="utf-8")
-          PY
+          {
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$DEBUG_KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
+            echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RELEASE_KEYSTORE"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_GP_KEYALIAS_NAME"
+            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_GP_KEYSTORE_PASSWORD"
+          } >> "$GITHUB_ENV"
 
       - name: Import project resources
         shell: bash
