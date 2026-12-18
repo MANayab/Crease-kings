@@ -21,6 +21,7 @@ var sample_stride: int = 1
 var sample_accumulator: float = 0.0
 var hold_ball_at_end: bool = false
 var previous_ball_height: float = 0.0
+var character_tweens: Array[Tween] = []
 
 const BATTER_CONTACT_Z: float = 10.5
 const PLAYER_SWING_TIMEOUT_SECONDS: float = 6.0
@@ -88,6 +89,8 @@ func _on_bowl_requested() -> void:
 		await _launch_delivery()
 
 func _launch_delivery() -> void:
+	_reset_character_poses()
+	_animate_bowler_delivery()
 	if not manager.begin_batting() or not manager.release_ball():
 		return
 	current_delivery_seed = match_seed + manager.innings_index * 1000 + manager.get_legal_balls() + manager.get_current_score()
@@ -134,6 +137,13 @@ func _launch_delivery() -> void:
 			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DEFEND, Vector2(0.0, 1.0), current_delivery_seed)
 
 func _on_shot_resolved(outcome: Dictionary) -> void:
+	_animate_batter_swing(str(outcome.shot_type))
+	if bool(outcome.caught):
+		_animate_wicketkeeper_catch()
+	if bool(outcome.wicket):
+		_animate_stump_scatter()
+	elif bool(outcome.boundary):
+		_animate_boundary_celebration()
 	AudioDirector.play_bat_hit()
 	if bool(outcome.wicket):
 		AudioDirector.play_wicket()
@@ -248,3 +258,90 @@ func _shot_type_from_name(value: String) -> BattingController.ShotType:
 
 func _on_replay_requested() -> void:
 	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
+
+func _track_tween(tween: Tween) -> void:
+	character_tweens.append(tween)
+	tween.finished.connect(func() -> void:
+		character_tweens.erase(tween)
+	)
+
+func _animate_bowler_delivery() -> void:
+	var bowler: Node3D = $Stadium3D/Bowler
+	var left_arm: Node3D = $Stadium3D/Bowler/ArmLeft
+	var right_arm: Node3D = $Stadium3D/Bowler/ArmRight
+	var tween := create_tween()
+	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	tween.tween_property(bowler, "position:z", -12.8, 0.24)
+	tween.parallel().tween_property(left_arm, "rotation_degrees:z", -48.0, 0.18)
+	tween.parallel().tween_property(right_arm, "rotation_degrees:z", 62.0, 0.18)
+	tween.tween_property(bowler, "position:z", -14.0, 0.22)
+	tween.parallel().tween_property(left_arm, "rotation_degrees:z", 22.0, 0.2)
+	tween.parallel().tween_property(right_arm, "rotation_degrees:z", -22.0, 0.2)
+	_track_tween(tween)
+
+func _animate_batter_swing(shot_name: String) -> void:
+	var bat: Node3D = $Stadium3D/Batter/Bat
+	var target_angle: float = -92.0
+	match shot_name:
+		"LOFT":
+			target_angle = -138.0
+		"CUT":
+			target_angle = 42.0
+		"DEFEND":
+			target_angle = -28.0
+	var tween := create_tween()
+	tween.tween_property(bat, "rotation_degrees:z", target_angle, 0.13)
+	tween.tween_property(bat, "rotation_degrees:z", -18.0, 0.28)
+	_track_tween(tween)
+
+func _animate_wicketkeeper_catch() -> void:
+	var keeper: Node3D = $Stadium3D/Wicketkeeper
+	var tween := create_tween()
+	tween.tween_property(keeper, "position:y", 0.9, 0.14)
+	tween.tween_property(keeper, "position:y", 0.0, 0.24)
+	_track_tween(tween)
+
+func _animate_stump_scatter() -> void:
+	var stumps: Node3D = $Stadium3D/BatterStumps
+	var tween := create_tween()
+	for child in stumps.get_children():
+		if child is MeshInstance3D:
+			tween.parallel().tween_property(child, "rotation_degrees:z", randf_range(-80.0, 80.0), 0.28)
+			tween.parallel().tween_property(child, "position:y", randf_range(0.8, 1.5), 0.28)
+	var bails: Node3D = $Stadium3D/BatterBails
+	tween.parallel().tween_property(bails, "position:y", 1.8, 0.22)
+	tween.parallel().tween_property(bails, "rotation_degrees:z", 110.0, 0.22)
+	_track_tween(tween)
+
+func _animate_boundary_celebration() -> void:
+	var batter: Node3D = $Stadium3D/Batter
+	var left_arm: Node3D = $Stadium3D/Batter/ArmLeft
+	var right_arm: Node3D = $Stadium3D/Batter/ArmRight
+	var tween := create_tween()
+	tween.tween_property(left_arm, "rotation_degrees:z", 150.0, 0.22)
+	tween.parallel().tween_property(right_arm, "rotation_degrees:z", -150.0, 0.22)
+	tween.tween_property(batter, "position:y", 0.45, 0.2)
+	tween.tween_property(batter, "position:y", 0.0, 0.22)
+	tween.parallel().tween_property(left_arm, "rotation_degrees:z", 22.0, 0.22)
+	tween.parallel().tween_property(right_arm, "rotation_degrees:z", -22.0, 0.22)
+	_track_tween(tween)
+
+func _reset_character_poses() -> void:
+	for tween in character_tweens:
+		if tween != null and tween.is_running():
+			tween.kill()
+	character_tweens.clear()
+	$Stadium3D/Bowler.position = Vector3(0.0, 0.0, -14.0)
+	$Stadium3D/Bowler/ArmLeft.rotation_degrees.z = 22.0
+	$Stadium3D/Bowler/ArmRight.rotation_degrees.z = -22.0
+	$Stadium3D/Batter.position = Vector3(0.0, 0.0, 10.0)
+	$Stadium3D/Batter/Bat.rotation_degrees.z = -18.0
+	$Stadium3D/Batter/ArmLeft.rotation_degrees.z = 22.0
+	$Stadium3D/Batter/ArmRight.rotation_degrees.z = -22.0
+	$Stadium3D/Wicketkeeper.position = Vector3(4.0, 0.0, 15.8)
+	for child in $Stadium3D/BatterStumps.get_children():
+		if child is MeshInstance3D:
+			child.position.y = 0.0
+			child.rotation_degrees = Vector3.ZERO
+	$Stadium3D/BatterBails.position = Vector3(0.0, 1.13, 11.0)
+	$Stadium3D/BatterBails.rotation_degrees = Vector3(0.0, 0.0, 90.0)
