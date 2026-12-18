@@ -17,7 +17,7 @@ var expected_contact_time_ms: float = 0.0
 var delivery_active: bool = false
 var touch_start_position: Vector2 = Vector2.ZERO
 var touch_start_time_ms: float = 0.0
-var boundary_radius: float = 68.0
+var boundary_radius: float = 33.0
 
 func begin_delivery(trajectory: Array[Vector3], contact_delay_ms: float) -> void:
 	ball_trajectory = trajectory.duplicate()

@@ -5,12 +5,17 @@ class_name MatchSession
 @onready var batting: BattingController = $BattingController
 @onready var hud: MatchHUD = $HUDLayer/MatchHUD
 @onready var ball_visual: MeshInstance3D = $Stadium3D/BallVisual
+@onready var target_marker: MeshInstance3D = $Stadium3D/TargetMarker
 
 var manager := MatchManager.new()
 var computer := AIOpponent.new()
 var match_seed: int = 44117
 var animation_token: int = 0
 var current_delivery_seed: int = 0
+var active_samples: Array[Vector3] = []
+var sample_cursor: int = 0
+var sample_stride: int = 1
+var sample_accumulator: float = 0.0
 
 func _ready() -> void:
 	var selected_difficulty: int = int(get_tree().root.get_meta("ai_difficulty", 1))
@@ -20,10 +25,13 @@ func _ready() -> void:
 	hud.bowl_requested.connect(_on_bowl_requested)
 	hud.replay_requested.connect(_on_replay_requested)
 	batting.shot_resolved.connect(_on_shot_resolved)
+	batting.timing_feedback.connect(hud.show_timing_feedback)
+	bowling.target_changed.connect(_on_bowling_target_changed)
+	_on_bowling_target_changed(bowling.pitch_target)
 	manager.start_match()
 	ball_visual.visible = false
 	hud.update_match_state(manager)
-	_begin_next_delivery()
+	await _begin_next_delivery()
 
 func _begin_next_delivery() -> void:
 	if manager.state == MatchManager.MatchState.MATCH_END:
@@ -37,7 +45,7 @@ func _begin_next_delivery() -> void:
 		await get_tree().create_timer(1.4).timeout
 		manager.start_chase()
 		hud.update_match_state(manager)
-		_begin_next_delivery()
+		await _begin_next_delivery()
 		return
 	if manager.innings_index == 0:
 		hud.set_bowling_mode(true)
@@ -48,11 +56,12 @@ func _begin_next_delivery() -> void:
 	var plan: Dictionary = computer.choose_bowling_plan()
 	var delivery: BowlingController.DeliveryType = _delivery_type_from_name(str(plan.delivery_type))
 	bowling.set_ai_delivery(plan.target, delivery, float(plan.pace))
-	_launch_delivery()
+	await _launch_delivery()
 
 func _on_bowl_requested() -> void:
 	if manager.state == MatchManager.MatchState.BOWLING and manager.innings_index == 0:
-		_launch_delivery()
+		bowling.set_delivery(hud.get_selected_delivery_type(), hud.get_selected_pace())
+		await _launch_delivery()
 
 func _launch_delivery() -> void:
 	if not manager.begin_batting() or not manager.release_ball():
@@ -75,7 +84,7 @@ func _launch_delivery() -> void:
 		await get_tree().create_timer(1.0).timeout
 		manager.continue_after_result()
 		hud.update_match_state(manager)
-		_begin_next_delivery()
+		await _begin_next_delivery()
 		return
 
 	batting.begin_delivery(samples, 850.0)
@@ -99,27 +108,37 @@ func _on_shot_resolved(outcome: Dictionary) -> void:
 	var batted_physics: Dictionary = outcome.physics
 	var batted_samples: Array[Vector3] = batted_physics.samples
 	_play_trajectory(batted_samples)
-	_finish_ball_and_continue()
+	await _finish_ball_and_continue()
 
 func _finish_ball_and_continue() -> void:
 	await get_tree().create_timer(1.6).timeout
 	ball_visual.visible = false
 	manager.continue_after_result()
 	hud.update_match_state(manager)
-	_begin_next_delivery()
+	await _begin_next_delivery()
+
+func _process(delta: float) -> void:
+	if active_samples.is_empty():
+		return
+	sample_accumulator += delta
+	while sample_accumulator >= 1.0 / 60.0 and sample_cursor < active_samples.size():
+		sample_accumulator -= 1.0 / 60.0
+		ball_visual.position = active_samples[sample_cursor]
+		sample_cursor += sample_stride
+	if sample_cursor >= active_samples.size():
+		active_samples.clear()
+		ball_visual.visible = false
 
 func _play_trajectory(samples: Array[Vector3]) -> void:
 	animation_token += 1
-	var token: int = animation_token
-	ball_visual.visible = true
-	var stride: int = maxi(1, int(ceil(float(samples.size()) / 90.0)))
-	for index in range(0, samples.size(), stride):
-		if token != animation_token:
-			return
-		ball_visual.position = samples[index]
-		await get_tree().create_timer(1.0 / 60.0).timeout
-	if token == animation_token:
-		ball_visual.visible = false
+	active_samples = samples
+	sample_cursor = 0
+	sample_accumulator = 0.0
+	sample_stride = maxi(1, int(ceil(float(samples.size()) / 90.0)))
+	ball_visual.visible = not samples.is_empty()
+
+func _on_bowling_target_changed(target: Vector2) -> void:
+	target_marker.position = Vector3(target.x * 4.2, 0.14, lerpf(-7.0, 7.0, target.y))
 
 func _delivery_type_from_name(value: String) -> BowlingController.DeliveryType:
 	match value:
