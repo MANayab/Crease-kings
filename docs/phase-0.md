@@ -53,7 +53,7 @@ base64 -w 0 cricket-league-upload.keystore > cricket-league-upload.keystore.b64
 On macOS:
 
 ```bash
-base64 -i cricket-league-upload.keystore | tr -d '\\n' > cricket-league-upload.keystore.b64
+base64 -i cricket-league-upload.keystore | tr -d '\n' > cricket-league-upload.keystore.b64
 ```
 
 Copy the contents of the `.b64` file into `ANDROID_GP_KEYSTORE_BASE64`. Set the password and alias in the other two secrets. Do not commit the keystore, the encoded file, or passwords. Do not paste secret values into chat or workflow logs.
