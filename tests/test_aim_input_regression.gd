@@ -25,15 +25,21 @@ func _run() -> void:
 		failures.append("Bottom panel consumes pitch pointer events")
 	var original: Vector2 = bowling.pitch_target
 	var touch_position := Vector2(get_root().size.x * 0.68, get_root().size.y * 0.56)
-	bowling._unhandled_input(_screen_touch(touch_position, true))
+	bowling._input(_screen_touch(touch_position, true))
 	var after_touch: Vector2 = bowling.pitch_target
 	if after_touch.distance_to(original) < 0.04:
 		failures.append("Screen touch did not change the selected aim")
-	bowling._unhandled_input(_screen_drag(touch_position + Vector2(-95.0, 42.0)))
+	bowling._input(_screen_drag(touch_position + Vector2(-95.0, 42.0)))
 	if bowling.pitch_target.distance_to(after_touch) < 0.04:
 		failures.append("Screen drag did not update the selected aim")
 	if match.get_node_or_null("Stadium3D/AimLine") == null:
 		failures.append("Bowler-to-target aim line is missing")
+	bowling.set_delivery(Bowling.DeliveryType.PACE, 27.0)
+	var delivery: Dictionary = bowling.get_delivery_parameters(1234)
+	var delivered_target: Vector3 = delivery.bounce_target
+	var displayed_target := Vector3(bowling.pitch_target.x * 4.5, 0.0, lerpf(-12.0, 12.0, bowling.pitch_target.y))
+	if Vector2(delivered_target.x - displayed_target.x, delivered_target.z - displayed_target.z).length() > 0.02:
+		failures.append("BOWL delivery target differs from selected and displayed aim")
 	if failures.is_empty():
 		print("AIM_INPUT_REGRESSION_TESTS_PASSED")
 		quit(0)

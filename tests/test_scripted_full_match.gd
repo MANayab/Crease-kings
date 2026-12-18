@@ -63,11 +63,11 @@ func _run_scripted_match() -> void:
 				var press := InputEventScreenTouch.new()
 				press.position = Vector2(640, 360)
 				press.pressed = true
-				batting._unhandled_input(press)
+				batting._input(press)
 				var release := InputEventScreenTouch.new()
 				release.position = Vector2(640, 310)
 				release.pressed = false
-				batting._unhandled_input(release)
+				batting._input(release)
 				if batting.delivery_active:
 					_fail("Scripted swipe did not produce a batting shot")
 					return

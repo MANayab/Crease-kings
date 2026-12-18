@@ -24,7 +24,7 @@ func begin_delivery(trajectory: Array[Vector3], contact_delay_ms: float) -> void
 	expected_contact_time_ms = float(Time.get_ticks_msec()) + maxf(0.0, contact_delay_ms)
 	delivery_active = not ball_trajectory.is_empty()
 
-func _unhandled_input(event: InputEvent) -> void:
+func _input(event: InputEvent) -> void:
 	if not delivery_active:
 		return
 	if event is InputEventScreenTouch:

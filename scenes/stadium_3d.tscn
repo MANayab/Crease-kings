@@ -366,3 +366,6 @@ current = true
 fov = 58.0
 near = 0.1
 far = 150.0
+
+[node name="AimLine" type="MeshInstance3D" parent="."]
+visible = true

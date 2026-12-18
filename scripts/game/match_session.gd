@@ -182,7 +182,9 @@ func _set_trail_visible(enabled: bool) -> void:
 		(child as MeshInstance3D).visible = enabled
 
 func _on_bowling_target_changed(target: Vector2) -> void:
-	target_marker.position = Vector3(target.x * 4.5, 0.14, lerpf(-12.0, 12.0, target.y))
+	var target_position := Vector3(target.x * 4.5, 0.14, lerpf(-12.0, 12.0, target.y))
+	target_marker.position = target_position
+	stadium_view.set_aim_target(Vector3(target_position.x, 0.0, target_position.z))
 
 func _on_aim_confirmed(_target: Vector2) -> void:
 	hud.show_timing_feedback("AIM SET")

@@ -3,6 +3,9 @@ class_name StadiumView
 ## Camera director. It reacts to match-session events; it never changes gameplay state.
 
 @onready var gameplay_camera: Camera3D = $GameplayCamera
+@onready var aim_line: MeshInstance3D = $AimLine
+var aim_line_mesh := ImmediateMesh.new()
+var aim_line_material := StandardMaterial3D.new()
 
 const BOWLING_POSITION := Vector3(0.0, 5.2, -21.0)
 const BATTING_POSITION := Vector3(0.0, 4.4, 20.5)
@@ -18,6 +21,12 @@ func _ready() -> void:
 	gameplay_camera.far = 180.0
 	gameplay_camera.fov = 54.0
 	gameplay_camera.current = true
+	aim_line_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	aim_line_material.albedo_color = Color(1.0, 0.78, 0.12, 0.95)
+	aim_line_material.emission_enabled = true
+	aim_line_material.emission = Color(1.0, 0.62, 0.06, 1.0)
+	aim_line.material_override = aim_line_material
+	aim_line.mesh = aim_line_mesh
 	set_bowling_view(false)
 
 func set_bowling_view(animated: bool = true) -> void:
@@ -31,6 +40,14 @@ func set_batting_view(animated: bool = true) -> void:
 	$Bowler/ActiveRing.visible = false
 	$Batter/ActiveRing.visible = true
 	_move_camera(BATTING_POSITION, BATTING_LOOK_AT, animated)
+
+func set_aim_target(target: Vector3) -> void:
+	aim_line_mesh.clear_surfaces()
+	aim_line_mesh.surface_begin(Mesh.PRIMITIVE_LINES)
+	aim_line_mesh.surface_add_vertex(Vector3(0.0, 1.45, -14.0))
+	aim_line_mesh.surface_add_vertex(Vector3(target.x, 0.18, target.z))
+	aim_line_mesh.surface_end()
+	aim_line.visible = true
 
 func follow_ball(ball_position: Vector3, delta: float) -> void:
 	following_ball = true

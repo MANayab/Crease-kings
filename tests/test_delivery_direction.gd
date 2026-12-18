@@ -2,8 +2,18 @@ extends SceneTree
 
 const Bowling = preload("res://scripts/controllers/bowling_controller.gd")
 const BallModel = preload("res://scripts/physics/ball_physics.gd")
+const StadiumScene = preload("res://scenes/stadium_3d.tscn")
 
 func _initialize() -> void:
+	var stadium: Node3D = StadiumScene.instantiate()
+	get_root().add_child(stadium)
+	await process_frame
+	var camera: Camera3D = stadium.get_node("GameplayCamera")
+	var camera_forward: Vector3 = -camera.global_transform.basis.z.normalized()
+	if camera_forward.dot(Vector3.FORWARD) < 0.9:
+		push_error("Bowling camera must face along the positive-Z delivery direction")
+		quit(1)
+		return
 	var bowling = Bowling.new()
 	bowling.set_target(Vector2(0.35, 0.55))
 	var parameters: Dictionary = bowling.get_delivery_parameters(9921)

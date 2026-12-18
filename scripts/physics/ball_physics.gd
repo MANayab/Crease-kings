@@ -45,10 +45,16 @@ static func simulate(
 				velocity.x *= friction_factor
 				velocity.z *= friction_factor
 
+		var previous_position: Vector3 = position
 		position += velocity * FIXED_STEP
 		elapsed += FIXED_STEP
 
 		if not bounced and position.y <= BALL_RADIUS and velocity.y < 0.0:
+			var crossing_height: float = previous_position.y - position.y
+			var crossing_fraction: float = 1.0
+			if crossing_height > 0.0:
+				crossing_fraction = clampf((previous_position.y - BALL_RADIUS) / crossing_height, 0.0, 1.0)
+			position = previous_position.lerp(position, crossing_fraction)
 			position.y = BALL_RADIUS
 			velocity.y = absf(velocity.y) * 0.34
 			velocity.x *= 0.78
