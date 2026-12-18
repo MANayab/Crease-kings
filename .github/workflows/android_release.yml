@@ -112,6 +112,7 @@ jobs:
           printf 'Godot Android editor settings written: %s\\n' "$EDITOR_SETTINGS_PATH"
 
       - name: Prepare signing keys and expose signing environment
+        id: signing
         shell: bash
         env:
           ANDROID_GP_KEYSTORE_BASE64: ${{ secrets.ANDROID_GP_KEYSTORE_BASE64 }}
@@ -142,6 +143,8 @@ jobs:
               echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_GP_KEYSTORE_PASSWORD"
               echo "SIGNING_MODE=production"
               echo "ARTIFACT_NAME=CricketLeague-Android"
+              echo "artifact_name=CricketLeague-Android" >> "$GITHUB_OUTPUT"
+              echo "signing_mode=production" >> "$GITHUB_OUTPUT"
             } >> "$GITHUB_ENV"
             echo "Production signing secrets detected; the AAB will use the configured upload keystore."
           else
@@ -166,6 +169,8 @@ jobs:
               echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$TEST_KEYSTORE_PASSWORD"
               echo "SIGNING_MODE=test"
               echo "ARTIFACT_NAME=CricketLeague-Android-TEST"
+              echo "artifact_name=CricketLeague-Android-TEST" >> "$GITHUB_OUTPUT"
+              echo "signing_mode=test" >> "$GITHUB_OUTPUT"
             } >> "$GITHUB_ENV"
 
             echo "::warning::TEST-SIGNED BUILD - not valid for Play Store upload."
@@ -212,7 +217,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.ARTIFACT_NAME }}
+          name: ${{ steps.signing.outputs.artifact_name }}
           path: |
             build/CricketLeague-debug.apk
             build/CricketLeague-release.aab
@@ -220,7 +225,7 @@ jobs:
           retention-days: 14
 
       - name: Attach builds to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/') && env.SIGNING_MODE == 'production'
+        if: startsWith(github.ref, 'refs/tags/') && steps.signing.outputs.signing_mode == 'production'
         uses: softprops/action-gh-release@v2
         with:
           files: |
