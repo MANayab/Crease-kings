@@ -1,4 +1,13 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/stadium_view.gd" id="1_view"]
+
+[sub_resource type="Environment" id="StadiumEnvironment"]
+background_mode = 1
+background_color = Color(0.10, 0.19, 0.24, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.72, 0.78, 0.84, 1)
+ambient_light_energy = 0.9
 
 [sub_resource type="StandardMaterial3D" id="Mat_Grass"]
 albedo_color = Color(0.12, 0.31, 0.16, 1)
@@ -55,6 +64,16 @@ radial_segments = 8
 rings = 4
 
 [node name="Stadium3D" type="Node3D"]
+script = ExtResource("1_view")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("StadiumEnvironment")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation_degrees = Vector3(-48, -28, 0)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 80.0
 
 [node name="Ground" type="MeshInstance3D" parent="."]
 position = Vector3(0, -0.12, 0)
@@ -168,6 +187,7 @@ material_override = SubResource("Mat_Ball")
 
 [node name="GameplayCamera" type="Camera3D" parent="."]
 position = Vector3(0, 25, -34)
-rotation_degrees = Vector3(-34, 0, 0)
 current = true
-fov = 55.0
+fov = 58.0
+near = 0.1
+far = 150.0
