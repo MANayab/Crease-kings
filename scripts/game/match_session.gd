@@ -4,7 +4,7 @@ class_name MatchSession
 @onready var bowling: BowlingController = $BowlingController
 @onready var batting: BattingController = $BattingController
 @onready var hud: MatchHUD = $HUDLayer/MatchHUD
-@onready var stadium_view: Node3D = $Stadium3D
+@onready var stadium_view: StadiumView = $Stadium3D
 @onready var ball_visual: MeshInstance3D = $Stadium3D/BallVisual
 @onready var target_marker: MeshInstance3D = $Stadium3D/TargetMarker
 
@@ -118,6 +118,7 @@ func _on_shot_resolved(outcome: Dictionary) -> void:
 	hud.update_match_state(manager)
 	var batted_physics: Dictionary = outcome.physics
 	var batted_samples: Array[Vector3] = batted_physics.samples
+	set_meta("follow_ball_camera", true)
 	_play_trajectory(batted_samples)
 	await _finish_ball_and_continue()
 

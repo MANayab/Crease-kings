@@ -1,4 +1,5 @@
 extends Node3D
+class_name StadiumView
 ## Camera director. It reacts to match-session events; it never changes gameplay state.
 
 @onready var gameplay_camera: Camera3D = $GameplayCamera
