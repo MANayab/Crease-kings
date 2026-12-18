@@ -1,0 +1,23 @@
+# Godot generated/imported data
+.godot/
+
+# Build outputs
+build/
+dist/
+android/build/
+*.apk
+*.aab
+*.pck
+
+# Android signing material and local environment
+*.keystore
+*.jks
+.env
+.env.*
+!.env.example
+
+# Editor/OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
