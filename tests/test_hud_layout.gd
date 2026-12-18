@@ -7,7 +7,7 @@ func _initialize() -> void:
 
 func _run_layout_checks() -> void:
 	var root_window: Window = get_root()
-	var hud: Control = HudScene.instantiate()
+	var hud: MatchHUD = HudScene.instantiate()
 	root_window.add_child(hud)
 	hud.set_bowling_mode(true)
 	hud._on_debug_toggled(true)
