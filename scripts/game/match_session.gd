@@ -6,6 +6,8 @@ class_name MatchSession
 @onready var hud: MatchHUD = $HUDLayer/MatchHUD
 @onready var stadium_view: StadiumView = $Stadium3D
 @onready var ball_visual: MeshInstance3D = $Stadium3D/BallVisual
+@onready var ball_shadow: MeshInstance3D = $Stadium3D/BallShadow
+@onready var ball_trail: Node3D = $Stadium3D/BallTrail
 @onready var target_marker: MeshInstance3D = $Stadium3D/TargetMarker
 
 var manager := MatchManager.new()
@@ -39,6 +41,8 @@ func _ready() -> void:
 	_on_bowling_target_changed(bowling.pitch_target)
 	manager.start_match()
 	ball_visual.visible = false
+	ball_shadow.visible = false
+	_set_trail_visible(false)
 	hud.update_match_state(manager)
 	await _begin_next_delivery()
 
@@ -136,12 +140,17 @@ func _process(delta: float) -> void:
 	while sample_accumulator >= 1.0 / 60.0 and sample_cursor < active_samples.size():
 		sample_accumulator -= 1.0 / 60.0
 		ball_visual.position = active_samples[sample_cursor]
+		ball_shadow.position = Vector3(ball_visual.position.x, 0.035, ball_visual.position.z)
+		ball_shadow.visible = true
+		_update_ball_trail()
 		if bool(get_meta("follow_ball_camera", false)):
 			stadium_view.follow_ball(ball_visual.global_position, delta)
 		sample_cursor += sample_stride
 	if sample_cursor >= active_samples.size():
 		active_samples.clear()
 		ball_visual.visible = false
+		ball_shadow.visible = false
+		_set_trail_visible(false)
 		if bool(get_meta("follow_ball_camera", false)):
 			remove_meta("follow_ball_camera")
 			stadium_view.return_to_base_view(manager.innings_index == 1)
@@ -153,6 +162,21 @@ func _play_trajectory(samples: Array[Vector3]) -> void:
 	sample_accumulator = 0.0
 	sample_stride = maxi(1, int(ceil(float(samples.size()) / 90.0)))
 	ball_visual.visible = not samples.is_empty()
+	ball_shadow.visible = not samples.is_empty()
+	_set_trail_visible(not samples.is_empty())
+
+func _update_ball_trail() -> void:
+	var trail_nodes: Array[Node] = ball_trail.get_children()
+	for index in range(trail_nodes.size()):
+		var sample_index: int = maxi(0, sample_cursor - (index + 1) * 3)
+		var trail_node := trail_nodes[index] as MeshInstance3D
+		trail_node.visible = sample_cursor > (index + 1) * 2 and not active_samples.is_empty()
+		if trail_node.visible:
+			trail_node.position = active_samples[sample_index]
+
+func _set_trail_visible(enabled: bool) -> void:
+	for child in ball_trail.get_children():
+		(child as MeshInstance3D).visible = enabled
 
 func _on_bowling_target_changed(target: Vector2) -> void:
 	target_marker.position = Vector3(target.x * 4.2, 0.14, lerpf(-7.0, 7.0, target.y))

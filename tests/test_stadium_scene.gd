@@ -15,6 +15,8 @@ func _run_stadium_checks() -> void:
 	var environment_node: WorldEnvironment = stadium.get_node("WorldEnvironment")
 	var sun: DirectionalLight3D = stadium.get_node("Sun")
 	var ball: MeshInstance3D = stadium.get_node("BallVisual")
+	var ball_shadow: MeshInstance3D = stadium.get_node("BallShadow")
+	var ball_trail: Node3D = stadium.get_node("BallTrail")
 
 	assert(camera.current, "Gameplay camera must be current")
 	assert(camera.near > 0.0 and camera.far >= 100.0, "Gameplay camera clip range is invalid")
@@ -26,6 +28,9 @@ func _run_stadium_checks() -> void:
 	assert(environment_node.environment != null, "WorldEnvironment must be assigned")
 	assert(sun.light_energy > 0.0, "Directional stadium light must illuminate the scene")
 	assert(ball.mesh != null, "Ball visual mesh must be assigned")
+	assert((ball.mesh as SphereMesh).radius >= 0.36, "Ball must be at least three times the original radius")
+	assert(ball.material_override is StandardMaterial3D and (ball.material_override as StandardMaterial3D).emission_enabled, "Ball must have an emissive material")
+	assert(ball_shadow.mesh != null and ball_trail.get_child_count() >= 3, "Ball needs a ground shadow and a short trail")
 
 	print("STADIUM_SCENE_TESTS_PASSED")
 	quit(0)
