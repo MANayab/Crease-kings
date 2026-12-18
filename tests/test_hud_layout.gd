@@ -20,10 +20,22 @@ func _run_layout_checks() -> void:
 	]
 	for test_size: Vector2i in test_sizes:
 		root_window.size = test_size
+		var inset := Vector2i(maxi(8, int(test_size.x * 0.025)), maxi(8, int(test_size.y * 0.015)))
+		var safe_area := Rect2i(inset, test_size - inset * 2)
+		hud._apply_safe_area_rect(test_size, safe_area)
 		await process_frame
 		await process_frame
 		var viewport_rect := Rect2(Vector2.ZERO, hud.get_viewport_rect().size)
 		assert(viewport_rect.size.x > 0.0 and viewport_rect.size.y > 0.0, "Viewport must have a valid size")
+		var safe_frame_rect: Rect2 = hud.safe_frame.get_global_rect()
+		var expected_safe_rect := Rect2(Vector2(inset), Vector2(test_size - inset * 2))
+		assert(
+			safe_frame_rect.position.x >= expected_safe_rect.position.x - 1.0
+			and safe_frame_rect.position.y >= expected_safe_rect.position.y - 1.0
+			and safe_frame_rect.end.x <= expected_safe_rect.end.x + 1.0
+			and safe_frame_rect.end.y <= expected_safe_rect.end.y + 1.0,
+			"Safe frame must remain inside the display safe area at %dx%d" % [test_size.x, test_size.y]
+		)
 		_check_control_tree(hud, viewport_rect, "%dx%d" % [test_size.x, test_size.y])
 		print("HUD_LAYOUT_RATIO_PASSED %dx%d" % [test_size.x, test_size.y])
 
