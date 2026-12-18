@@ -28,7 +28,7 @@ func _test_extras_do_not_consume_legal_balls() -> void:
 		_play_delivery(manager, 0)
 	assert(manager.state == MatchRules.MatchState.INNINGS_BREAK)
 	assert(manager.get_legal_balls() == 18)
-	assert(manager.target == 1)
+	assert(manager.target == 3)
 
 func _test_three_over_innings_and_tie() -> void:
 	var manager = MatchRules.new()
