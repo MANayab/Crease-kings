@@ -64,7 +64,7 @@ func _apply_volumes() -> void:
 			ambience_player.play()
 
 func _play(stream: AudioStream, volume: float = 1.0) -> void:
-	if muted or stream == null:
+	if DisplayServer.get_name() == "headless" or muted or stream == null:
 		return
 	var player := AudioStreamPlayer.new()
 	player.stream = stream
@@ -89,6 +89,8 @@ func play_wicket() -> void:
 	_play(_make_tone(0.36, 245.0, 0.38, 5), 0.95)
 
 func start_ambience() -> void:
+	if DisplayServer.get_name() == "headless":
+		return
 	if ambience_player != null and is_instance_valid(ambience_player):
 		return
 	ambience_player = AudioStreamPlayer.new()
