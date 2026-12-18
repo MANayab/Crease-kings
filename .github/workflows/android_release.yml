@@ -109,7 +109,7 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           EOF
           test -s "$EDITOR_SETTINGS_PATH"
-          printf 'Godot Android editor settings written: %s\\n' "$EDITOR_SETTINGS_PATH"
+          printf 'Godot Android editor settings written: %s\n' "$EDITOR_SETTINGS_PATH"
 
       - name: Prepare signing keys and expose signing environment
         shell: bash
