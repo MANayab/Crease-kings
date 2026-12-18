@@ -27,6 +27,9 @@ func _run_layout_checks() -> void:
 		await process_frame
 		var viewport_rect := Rect2(Vector2.ZERO, hud.get_viewport_rect().size)
 		assert(viewport_rect.size.x > 0.0 and viewport_rect.size.y > 0.0, "Viewport must have a valid size")
+		var actual_aspect: float = viewport_rect.size.x / viewport_rect.size.y
+		var expected_aspect: float = float(test_size.x) / float(test_size.y)
+		assert(absf(actual_aspect - expected_aspect) < 0.02, "Viewport did not adopt requested aspect ratio at %dx%d" % [test_size.x, test_size.y])
 		var safe_frame_rect: Rect2 = hud.safe_frame.get_global_rect()
 		var expected_safe_rect := Rect2(Vector2(inset), Vector2(test_size - inset * 2))
 		assert(
