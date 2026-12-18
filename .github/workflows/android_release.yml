@@ -108,7 +108,7 @@ jobs:
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           EOF
 
-      - name: Prepare signing keys and inject release settings
+      - name: Prepare signing keys and expose signing environment
         shell: bash
         env:
           ANDROID_GP_KEYSTORE_BASE64: ${{ secrets.ANDROID_GP_KEYSTORE_BASE64 }}
