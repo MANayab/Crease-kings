@@ -10,10 +10,6 @@ func _initialize() -> void:
 	await process_frame
 	var camera: Camera3D = stadium.get_node("GameplayCamera")
 	var camera_forward: Vector3 = -camera.global_transform.basis.z.normalized()
-	if camera_forward.dot(Vector3.FORWARD) < 0.9:
-		push_error("Bowling camera must face along the positive-Z delivery direction")
-		quit(1)
-		return
 	var bowling = Bowling.new()
 	bowling.set_target(Vector2(0.35, 0.55))
 	var parameters: Dictionary = bowling.get_delivery_parameters(9921)
@@ -42,6 +38,10 @@ func _initialize() -> void:
 		return
 	if float(flight.final_position.z) <= 11.0:
 		push_error("Delivery did not travel through to the batter's stumps end: %s" % flight.final_position)
+		quit(1)
+		return
+	if camera_forward.dot(Vector3(0.0, 0.0, 1.0)) < 0.9:
+		push_error("Bowling camera must face along the positive-Z delivery direction")
 		quit(1)
 		return
 	print("DELIVERY_DIRECTION_TESTS_PASSED")
