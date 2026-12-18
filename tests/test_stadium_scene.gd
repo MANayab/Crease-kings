@@ -6,7 +6,7 @@ func _initialize() -> void:
 	call_deferred("_run_stadium_checks")
 
 func _run_stadium_checks() -> void:
-	var stadium: Node3D = StadiumScene.instantiate()
+	var stadium := StadiumScene.instantiate() as Node3D
 	get_root().add_child(stadium)
 	await process_frame
 
