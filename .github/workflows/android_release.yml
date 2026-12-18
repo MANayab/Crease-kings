@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: false
 
 env:
-  GODOT_VERSION: "4.5.2"
-  GODOT_RELEASE: "4.5.2-stable"
+  GODOT_VERSION: "4.5.1"
+  GODOT_RELEASE: "4.5.1-stable"
   ANDROID_HOME: /usr/local/lib/android/sdk
   ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
 
@@ -44,9 +44,9 @@ jobs:
           set -euo pipefail
           sdkmanager --install \
             "platform-tools" \
-            "platforms;android-36" \
-            "build-tools;36.0.0" \
-            "ndk;27.2.12479018"
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;28.1.13356709"
           set +o pipefail
           yes | sdkmanager --licenses >/dev/null
           set -o pipefail
@@ -101,12 +101,15 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.tres" <<EOF
+          EDITOR_SETTINGS_PATH="$HOME/.config/godot/editor_settings-4.tres"
+          cat > "$EDITOR_SETTINGS_PATH" <<EOF
           [gd_resource type="EditorSettings" format=3]
           [resource]
           export/android/java_sdk_path = "$JAVA_HOME"
           export/android/android_sdk_path = "$ANDROID_SDK_ROOT"
           EOF
+          test -s "$EDITOR_SETTINGS_PATH"
+          printf 'Godot Android editor settings written: %s\\n' "$EDITOR_SETTINGS_PATH"
 
       - name: Prepare signing keys and expose signing environment
         shell: bash
@@ -148,13 +151,6 @@ jobs:
           set -euo pipefail
           godot --headless --editor --path "$GITHUB_WORKSPACE" --import
 
-      - name: Install Android Gradle build template
-        shell: bash
-        run: |
-          set -euo pipefail
-          godot --headless --editor --path "$GITHUB_WORKSPACE" --install-android-build-template
-          test -f android/build/build.gradle
-
       - name: Validate launch scene headlessly
         shell: bash
         run: |
@@ -167,7 +163,9 @@ jobs:
           set -euo pipefail
           mkdir -p build
           godot --headless --path "$GITHUB_WORKSPACE" \
+            --install-android-build-template \
             --export-debug "Android APK" "$GITHUB_WORKSPACE/build/CricketLeague-debug.apk"
+          test -f android/build/build.gradle
           test -s build/CricketLeague-debug.apk
 
       - name: Export signed Google Play AAB
@@ -175,6 +173,7 @@ jobs:
         run: |
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" \
+            --install-android-build-template \
             --export-release "Android - Google Play" "$GITHUB_WORKSPACE/build/CricketLeague-release.aab"
           test -s build/CricketLeague-release.aab
 
