@@ -20,15 +20,15 @@ func _unhandled_input(event: InputEvent) -> void:
 	if not touch_targeting_enabled:
 		return
 	if event is InputEventScreenTouch and event.pressed:
-		_update_target_from_screen(event.position)
+		_update_target_from_screen(event.position, true)
 	elif event is InputEventScreenDrag:
-		_update_target_from_screen(event.position)
+		_update_target_from_screen(event.position, false)
 	elif event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-		_update_target_from_screen(event.position)
+		_update_target_from_screen(event.position, true)
 	elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-		_update_target_from_screen(event.position)
+		_update_target_from_screen(event.position, false)
 
-func _update_target_from_screen(screen_position: Vector2) -> void:
+func _update_target_from_screen(screen_position: Vector2, confirmed: bool) -> void:
 	var camera: Camera3D = get_viewport().get_camera_3d()
 	if camera == null:
 		return
@@ -40,7 +40,8 @@ func _update_target_from_screen(screen_position: Vector2) -> void:
 		clampf((pitch_point.z + 12.0) / 24.0, 0.0, 1.0)
 	)
 	set_target(normalized)
-	target_confirmed.emit(pitch_target)
+	if confirmed:
+		target_confirmed.emit(pitch_target)
 
 static func project_touch_to_pitch(camera: Camera3D, screen_position: Vector2) -> Vector3:
 	var ray_origin: Vector3 = camera.project_ray_origin(screen_position)

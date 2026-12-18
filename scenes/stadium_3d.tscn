@@ -1,4 +1,4 @@
-[gd_scene load_steps=16 format=3]
+[gd_scene load_steps=27 format=3]
 
 [ext_resource type="Script" path="res://scripts/game/stadium_view.gd" id="1_view"]
 
@@ -83,6 +83,9 @@ ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_Target"]
 albedo_color = Color(0.98, 0.78, 0.12, 1)
+emission_enabled = true
+emission = Color(1, 0.72, 0.08, 1)
+emission_energy_multiplier = 1.5
 
 [sub_resource type="CapsuleMesh" id="PlayerBody"]
 radius = 0.34
@@ -299,6 +302,7 @@ scale = Vector3(1, 0.25, 1)
 
 [node name="TargetMarker" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.14, 0)
+rotation_degrees = Vector3(90, 0, 0)
 mesh = SubResource("TargetMarkerMesh")
 material_override = SubResource("Mat_Target")
 scale = Vector3(1.25, 1.25, 1.25)

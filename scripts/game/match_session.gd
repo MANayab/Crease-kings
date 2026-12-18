@@ -62,10 +62,12 @@ func _begin_next_delivery() -> void:
 		await _begin_next_delivery()
 		return
 	if manager.innings_index == 0:
+		bowling.touch_targeting_enabled = true
 		hud.set_bowling_mode(true)
 		stadium_view.set_bowling_view()
 		hud.set_instruction("TAP THE PITCH TO AIM • PRESS BOWL")
 		return
+	bowling.touch_targeting_enabled = false
 	hud.set_bowling_mode(false)
 	stadium_view.set_batting_view()
 	hud.set_instruction("COMPUTER BOWLING • SWIPE OR TAP TO BAT")
