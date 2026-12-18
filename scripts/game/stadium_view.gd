@@ -8,7 +8,7 @@ var aim_line_mesh := ImmediateMesh.new()
 var aim_line_material := StandardMaterial3D.new()
 
 const BOWLING_POSITION := Vector3(0.0, 5.2, -21.0)
-const BATTING_POSITION := Vector3(0.0, 4.4, 20.5)
+const BATTING_POSITION := Vector3(-1.6, 3.2, 19.0)
 const BOWLING_LOOK_AT := Vector3(0.0, 1.0, 0.0)
 const BATTING_LOOK_AT := Vector3(0.0, 1.0, -1.0)
 const FOLLOW_OFFSET := Vector3(0.0, 5.0, -9.0)
