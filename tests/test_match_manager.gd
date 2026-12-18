@@ -11,7 +11,7 @@ func _initialize() -> void:
 	print("MATCH_RULES_TESTS_PASSED")
 	quit(0)
 
-func _play_delivery(manager: RefCounted, runs: int, wicket: bool = false, wide: bool = false, no_ball: bool = false) -> void:
+func _play_delivery(manager, runs: int, wicket: bool = false, wide: bool = false, no_ball: bool = false) -> void:
 	assert(manager.begin_batting())
 	assert(manager.release_ball())
 	manager.resolve_ball(runs, wicket, wide, no_ball)
@@ -49,7 +49,7 @@ func _test_target_chase() -> void:
 	for _i in range(18):
 		_play_delivery(manager, 1)
 	assert(manager.start_chase())
-	for _i in range(9):
+	for _i in range(10):
 		_play_delivery(manager, 2)
 	assert(manager.state == MatchRules.MatchState.MATCH_END)
 	assert(manager.result_text == "Team 2 wins by 2 wickets.")
