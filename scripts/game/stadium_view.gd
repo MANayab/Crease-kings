@@ -22,10 +22,14 @@ func _ready() -> void:
 
 func set_bowling_view(animated: bool = true) -> void:
 	following_ball = false
+	$Bowler/ActiveRing.visible = true
+	$Batter/ActiveRing.visible = false
 	_move_camera(BOWLING_POSITION, BOWLING_LOOK_AT, animated)
 
 func set_batting_view(animated: bool = true) -> void:
 	following_ball = false
+	$Bowler/ActiveRing.visible = false
+	$Batter/ActiveRing.visible = true
 	_move_camera(BATTING_POSITION, BATTING_LOOK_AT, animated)
 
 func follow_ball(ball_position: Vector3, delta: float) -> void:

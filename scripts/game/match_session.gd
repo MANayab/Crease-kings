@@ -38,6 +38,7 @@ func _ready() -> void:
 	batting.shot_resolved.connect(_on_shot_resolved)
 	batting.timing_feedback.connect(hud.show_timing_feedback)
 	bowling.target_changed.connect(_on_bowling_target_changed)
+	bowling.target_confirmed.connect(_on_aim_confirmed)
 	_on_bowling_target_changed(bowling.pitch_target)
 	manager.start_match()
 	ball_visual.visible = false
@@ -179,7 +180,10 @@ func _set_trail_visible(enabled: bool) -> void:
 		(child as MeshInstance3D).visible = enabled
 
 func _on_bowling_target_changed(target: Vector2) -> void:
-	target_marker.position = Vector3(target.x * 4.2, 0.14, lerpf(-7.0, 7.0, target.y))
+	target_marker.position = Vector3(target.x * 4.5, 0.14, lerpf(-12.0, 12.0, target.y))
+
+func _on_aim_confirmed(_target: Vector2) -> void:
+	hud.show_timing_feedback("AIM SET")
 
 func _delivery_type_from_name(value: String) -> BowlingController.DeliveryType:
 	match value:

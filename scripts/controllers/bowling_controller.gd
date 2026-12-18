@@ -3,6 +3,7 @@ class_name BowlingController
 ## Shared delivery setup for human touch input and the computer opponent.
 
 signal target_changed(normalized_target: Vector2)
+signal target_confirmed(normalized_target: Vector2)
 signal delivery_selected(delivery_type: String, pace: float)
 
 enum DeliveryType { PACE, SPIN, SWING }
@@ -28,14 +29,30 @@ func _unhandled_input(event: InputEvent) -> void:
 		_update_target_from_screen(event.position)
 
 func _update_target_from_screen(screen_position: Vector2) -> void:
-	var viewport_size: Vector2 = get_viewport().get_visible_rect().size
-	if viewport_size.x <= 0.0 or viewport_size.y <= 0.0:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var pitch_point: Vector3 = project_touch_to_pitch(camera, screen_position)
+	if not pitch_point.is_finite():
 		return
 	var normalized := Vector2(
-		clampf((screen_position.x / viewport_size.x - 0.5) * 2.0, -1.0, 1.0),
-		clampf(screen_position.y / viewport_size.y, 0.0, 1.0)
+		clampf(pitch_point.x / 4.5, -1.0, 1.0),
+		clampf((pitch_point.z + 12.0) / 24.0, 0.0, 1.0)
 	)
 	set_target(normalized)
+	target_confirmed.emit(pitch_target)
+
+static func project_touch_to_pitch(camera: Camera3D, screen_position: Vector2) -> Vector3:
+	var ray_origin: Vector3 = camera.project_ray_origin(screen_position)
+	var ray_direction: Vector3 = camera.project_ray_normal(screen_position)
+	var intersection: Variant = Plane(Vector3.UP, 0.08).intersects_ray(ray_origin, ray_direction)
+	if intersection == null:
+		return Vector3.INF
+	var point: Vector3 = intersection
+	point.x = clampf(point.x, -4.5, 4.5)
+	point.z = clampf(point.z, -12.0, 12.0)
+	point.y = 0.08
+	return point
 
 func set_target(normalized_target: Vector2) -> void:
 	pitch_target = Vector2(clampf(normalized_target.x, -1.0, 1.0), clampf(normalized_target.y, 0.0, 1.0))

@@ -75,11 +75,11 @@ outer_radius = 32.8
 rings = 64
 ring_segments = 8
 
-[sub_resource type="CylinderMesh" id="TargetMarkerMesh"]
-top_radius = 0.32
-bottom_radius = 0.32
-height = 0.05
-radial_segments = 16
+[sub_resource type="TorusMesh" id="TargetMarkerMesh"]
+inner_radius = 0.48
+outer_radius = 0.62
+rings = 24
+ring_segments = 8
 
 [sub_resource type="StandardMaterial3D" id="Mat_Target"]
 albedo_color = Color(0.98, 0.78, 0.12, 1)
@@ -301,6 +301,7 @@ scale = Vector3(1, 0.25, 1)
 position = Vector3(0, 0.14, 0)
 mesh = SubResource("TargetMarkerMesh")
 material_override = SubResource("Mat_Target")
+scale = Vector3(1.25, 1.25, 1.25)
 
 [node name="BoundaryRope" type="MeshInstance3D" parent="."]
 position = Vector3(0, 0.1, 0)
