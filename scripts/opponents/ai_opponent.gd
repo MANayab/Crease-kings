@@ -10,8 +10,11 @@ func set_seed(seed: int) -> void:
 func choose_bowling_plan() -> Dictionary:
 	var line_error: float = _line_length_error()
 	var length_error: float = _line_length_error()
+	# Keep AI deliveries within a playable batting line. Difficulty still affects
+	# execution error, but no computer ball should be sent several metres wide.
+	var line_target: float = rng.randf_range(-0.22, 0.22) + line_error * 0.45
 	var target := Vector2(
-		clampf(rng.randf_range(-0.48, 0.48) + line_error, -1.0, 1.0),
+		clampf(line_target, -0.32, 0.32),
 		clampf(rng.randf_range(0.28, 0.78) + length_error, 0.0, 1.0)
 	)
 	var delivery_type: String = "PACE"
