@@ -4,6 +4,7 @@ class_name MatchSession
 @onready var bowling: BowlingController = $BowlingController
 @onready var batting: BattingController = $BattingController
 @onready var hud: MatchHUD = $HUDLayer/MatchHUD
+@onready var stadium_view: Node3D = $Stadium3D
 @onready var ball_visual: MeshInstance3D = $Stadium3D/BallVisual
 @onready var target_marker: MeshInstance3D = $Stadium3D/TargetMarker
 
@@ -57,9 +58,11 @@ func _begin_next_delivery() -> void:
 		return
 	if manager.innings_index == 0:
 		hud.set_bowling_mode(true)
+		stadium_view.set_bowling_view()
 		hud.set_instruction("TAP THE PITCH TO AIM • PRESS BOWL")
 		return
 	hud.set_bowling_mode(false)
+	stadium_view.set_batting_view()
 	hud.set_instruction("COMPUTER BOWLING • SWIPE OR TAP TO BAT")
 	var plan: Dictionary = computer.choose_bowling_plan()
 	var delivery: BowlingController.DeliveryType = _delivery_type_from_name(str(plan.delivery_type))
@@ -132,10 +135,15 @@ func _process(delta: float) -> void:
 	while sample_accumulator >= 1.0 / 60.0 and sample_cursor < active_samples.size():
 		sample_accumulator -= 1.0 / 60.0
 		ball_visual.position = active_samples[sample_cursor]
+		if bool(get_meta("follow_ball_camera", false)):
+			stadium_view.follow_ball(ball_visual.global_position, delta)
 		sample_cursor += sample_stride
 	if sample_cursor >= active_samples.size():
 		active_samples.clear()
 		ball_visual.visible = false
+		if bool(get_meta("follow_ball_camera", false)):
+			remove_meta("follow_ball_camera")
+			stadium_view.return_to_base_view(manager.innings_index == 1)
 
 func _play_trajectory(samples: Array[Vector3]) -> void:
 	animation_token += 1
