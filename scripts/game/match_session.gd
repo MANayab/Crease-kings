@@ -20,6 +20,7 @@ var sample_cursor: int = 0
 var sample_stride: int = 1
 var sample_accumulator: float = 0.0
 var hold_ball_at_end: bool = false
+var previous_ball_height: float = 0.0
 
 const BATTER_CONTACT_Z: float = 10.5
 const PLAYER_SWING_TIMEOUT_SECONDS: float = 6.0
@@ -45,6 +46,7 @@ func _ready() -> void:
 	bowling.target_confirmed.connect(_on_aim_confirmed)
 	_on_bowling_target_changed(bowling.pitch_target)
 	manager.start_match()
+	AudioDirector.start_ambience()
 	ball_visual.visible = false
 	ball_shadow.visible = false
 	_set_trail_visible(false)
@@ -132,6 +134,12 @@ func _launch_delivery() -> void:
 			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DEFEND, Vector2(0.0, 1.0), current_delivery_seed)
 
 func _on_shot_resolved(outcome: Dictionary) -> void:
+	AudioDirector.play_bat_hit()
+	if bool(outcome.wicket):
+		AudioDirector.play_wicket()
+		AudioDirector.play_stumps_hit()
+	elif bool(outcome.boundary):
+		AudioDirector.play_boundary_cheer()
 	manager.resolve_ball(int(outcome.runs), bool(outcome.wicket))
 	hud.update_match_state(manager)
 	var batted_physics: Dictionary = outcome.physics
@@ -154,6 +162,9 @@ func _process(delta: float) -> void:
 	while sample_accumulator >= 1.0 / 60.0 and sample_cursor < active_samples.size():
 		sample_accumulator -= 1.0 / 60.0
 		ball_visual.position = active_samples[sample_cursor]
+		if previous_ball_height > 0.24 and ball_visual.position.y <= 0.24:
+			AudioDirector.play_ball_bounce()
+		previous_ball_height = ball_visual.position.y
 		ball_shadow.position = Vector3(ball_visual.position.x, 0.035, ball_visual.position.z)
 		ball_shadow.visible = true
 		_update_ball_trail()

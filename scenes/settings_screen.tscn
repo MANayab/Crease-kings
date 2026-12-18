@@ -1,0 +1,84 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/settings_screen.gd" id="1_settings"]
+
+[node name="SettingsScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1_settings")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.018, 0.075, 0.065, 1)
+
+[node name="SafeMargin" type="MarginContainer" parent="."]
+layout_mode = 1
+anchor_left = 0.08
+anchor_top = 0.06
+anchor_right = 0.92
+anchor_bottom = 0.94
+
+[node name="SettingsContent" type="VBoxContainer" parent="SafeMargin"]
+layout_mode = 2
+theme_override_constants/separation = 18
+alignment = 1
+
+[node name="Title" type="Label" parent="SafeMargin/SettingsContent"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 42
+text = "AUDIO SETTINGS"
+horizontal_alignment = 1
+
+[node name="MasterLabel" type="Label" parent="SafeMargin/SettingsContent"]
+layout_mode = 2
+text = "MASTER VOLUME"
+
+[node name="MasterSlider" type="HSlider" parent="SafeMargin/SettingsContent"]
+custom_minimum_size = Vector2(420, 52)
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+
+[node name="EffectsLabel" type="Label" parent="SafeMargin/SettingsContent"]
+layout_mode = 2
+text = "SOUND EFFECTS"
+
+[node name="EffectsSlider" type="HSlider" parent="SafeMargin/SettingsContent"]
+custom_minimum_size = Vector2(420, 52)
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+
+[node name="MusicLabel" type="Label" parent="SafeMargin/SettingsContent"]
+layout_mode = 2
+text = "MUSIC / CROWD AMBIENCE"
+
+[node name="MusicSlider" type="HSlider" parent="SafeMargin/SettingsContent"]
+custom_minimum_size = Vector2(420, 52)
+layout_mode = 2
+min_value = 0.0
+max_value = 1.0
+step = 0.01
+
+[node name="MuteToggle" type="CheckButton" parent="SafeMargin/SettingsContent"]
+layout_mode = 2
+text = "MUTE ALL AUDIO"
+
+[node name="BackButton" type="Button" parent="SafeMargin/SettingsContent"]
+custom_minimum_size = Vector2(240, 64)
+layout_mode = 2
+size_flags_horizontal = 4
+text = "BACK TO MENU"
+
+[connection signal="value_changed" from="SafeMargin/SettingsContent/MasterSlider" to="." method="_on_master_changed"]
+[connection signal="value_changed" from="SafeMargin/SettingsContent/EffectsSlider" to="." method="_on_effects_changed"]
+[connection signal="value_changed" from="SafeMargin/SettingsContent/MusicSlider" to="." method="_on_music_changed"]
+[connection signal="toggled" from="SafeMargin/SettingsContent/MuteToggle" to="." method="_on_mute_toggled"]
+[connection signal="pressed" from="SafeMargin/SettingsContent/BackButton" to="." method="_on_back_pressed"]

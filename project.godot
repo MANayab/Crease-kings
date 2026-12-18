@@ -17,6 +17,9 @@ window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 window/handheld/orientation=0
 
+[autoload]
+AudioDirector="*res://scripts/audio/audio_director.gd"
+
 [rendering]
 textures/vram_compression/import_etc2_astc=true
 renderer/rendering_method="mobile"
