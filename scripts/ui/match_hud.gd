@@ -2,6 +2,7 @@ extends Control
 class_name MatchHUD
 
 signal replay_requested
+signal bowl_requested
 
 @onready var score_label: Label = $SafeMargin/TopBar/ScorePanel/ScoreValue
 @onready var overs_label: Label = $SafeMargin/TopBar/OversPanel/OversValue
@@ -9,6 +10,8 @@ signal replay_requested
 @onready var timing_label: Label = $TimingFeedback
 @onready var result_overlay: ColorRect = $ResultOverlay
 @onready var result_label: Label = $ResultOverlay/ResultCard/ResultContent/ResultText
+@onready var bowl_button: Button = $BowlButton
+@onready var instruction_label: Label = $Instruction
 
 func _ready() -> void:
 	result_overlay.visible = false
@@ -36,3 +39,12 @@ func hide_result() -> void:
 
 func _on_replay_pressed() -> void:
 	replay_requested.emit()
+
+func set_bowling_mode(enabled: bool) -> void:
+	bowl_button.visible = enabled
+
+func set_instruction(message: String) -> void:
+	instruction_label.text = message
+
+func _on_bowl_button_pressed() -> void:
+	bowl_requested.emit()

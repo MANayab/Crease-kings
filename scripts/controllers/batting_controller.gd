@@ -85,7 +85,13 @@ func resolve_shot(
 	var timing_name: String = TimingWindow.keys()[timing]
 	timing_feedback.emit(timing_name.capitalize())
 
-	var contact_index: int = clampi(ball_trajectory.size() - 1, 0, ball_trajectory.size() - 1)
+	var contact_index: int = 0
+	var closest_distance: float = 1.0e20
+	for index in range(ball_trajectory.size()):
+		var candidate_distance: float = absf(ball_trajectory[index].z - 11.0)
+		if candidate_distance < closest_distance:
+			closest_distance = candidate_distance
+			contact_index = index
 	var contact: Vector3 = ball_trajectory[contact_index]
 	var aim: Vector2 = direction.normalized()
 	if aim.length_squared() < 0.01:

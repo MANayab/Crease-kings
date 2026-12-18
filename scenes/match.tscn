@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/game/match_session.gd" id="1_session"]
+[ext_resource type="PackedScene" path="res://scenes/stadium_3d.tscn" id="2_stadium"]
+[ext_resource type="Script" path="res://scripts/controllers/bowling_controller.gd" id="3_bowling"]
+[ext_resource type="Script" path="res://scripts/controllers/batting_controller.gd" id="4_batting"]
+[ext_resource type="PackedScene" path="res://scenes/match_hud.tscn" id="5_hud"]
+
+[node name="Match" type="Node3D"]
+script = ExtResource("1_session")
+
+[node name="Stadium3D" parent="." instance=ExtResource("2_stadium")]
+
+[node name="BowlingController" type="Node3D" parent="."]
+script = ExtResource("3_bowling")
+
+[node name="BattingController" type="Node" parent="."]
+script = ExtResource("4_batting")
+
+[node name="HUDLayer" type="CanvasLayer" parent="."]
+
+[node name="MatchHUD" parent="HUDLayer" instance=ExtResource("5_hud")]

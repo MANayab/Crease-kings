@@ -53,7 +53,7 @@ func set_ai_delivery(normalized_target: Vector2, delivery: DeliveryType, selecte
 func get_delivery_parameters(seed: int) -> Dictionary:
 	var lane_offset: float = pitch_target.x * 0.72
 	var length_offset: float = lerpf(-1.5, 2.5, pitch_target.y)
-	var direction := Vector3(lane_offset, -0.16, 1.0).normalized()
+	var direction := Vector3(lane_offset * 0.12, lerpf(-0.28, -0.08, pitch_target.y), 1.0).normalized()
 	var lateral_spin: float = 0.0
 	var swing_deviation: float = 0.0
 	match delivery_type:

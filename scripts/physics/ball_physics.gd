@@ -13,7 +13,7 @@ static func simulate(
 	spin: float,
 	swing: float,
 	seed: int,
-	boundary_radius: float = 68.0
+	boundary_radius: float = 33.0
 ) -> Dictionary:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed

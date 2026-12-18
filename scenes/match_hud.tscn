@@ -126,4 +126,27 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 24
 text = "PLAY AGAIN"
 
+[node name="Instruction" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.04
+anchor_top = 0.81
+anchor_right = 0.73
+anchor_bottom = 0.96
+theme_override_font_sizes/font_size = 22
+text = "TAP THE PITCH TO AIM • PRESS BOWL"
+horizontal_alignment = 0
+vertical_alignment = 1
+
+[node name="BowlButton" type="Button" parent="."]
+visible = false
+custom_minimum_size = Vector2(220, 88)
+layout_mode = 1
+anchor_left = 0.76
+anchor_top = 0.81
+anchor_right = 0.96
+anchor_bottom = 0.96
+theme_override_font_sizes/font_size = 28
+text = "BOWL"
+
 [connection signal="pressed" from="ResultOverlay/ResultCard/ResultContent/ReplayButton" to="." method="_on_replay_pressed"]
+[connection signal="pressed" from="BowlButton" to="." method="_on_bowl_button_pressed"]

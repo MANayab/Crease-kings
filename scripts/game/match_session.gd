@@ -1,0 +1,143 @@
+extends Node3D
+class_name MatchSession
+
+@onready var bowling: BowlingController = $BowlingController
+@onready var batting: BattingController = $BattingController
+@onready var hud: MatchHUD = $HUDLayer/MatchHUD
+@onready var ball_visual: MeshInstance3D = $Stadium3D/BallVisual
+
+var manager := MatchManager.new()
+var computer := AIOpponent.new()
+var match_seed: int = 44117
+var animation_token: int = 0
+var current_delivery_seed: int = 0
+
+func _ready() -> void:
+	var selected_difficulty: int = int(get_tree().root.get_meta("ai_difficulty", 1))
+	get_tree().root.remove_meta("ai_difficulty")
+	computer.set_difficulty(clampi(selected_difficulty, 0, 2))
+	computer.set_seed(match_seed)
+	hud.bowl_requested.connect(_on_bowl_requested)
+	hud.replay_requested.connect(_on_replay_requested)
+	batting.shot_resolved.connect(_on_shot_resolved)
+	manager.start_match()
+	ball_visual.visible = false
+	hud.update_match_state(manager)
+	_begin_next_delivery()
+
+func _begin_next_delivery() -> void:
+	if manager.state == MatchManager.MatchState.MATCH_END:
+		hud.set_bowling_mode(false)
+		hud.update_match_state(manager)
+		hud.show_result(manager.result_text)
+		return
+	if manager.state == MatchManager.MatchState.INNINGS_BREAK:
+		hud.set_bowling_mode(false)
+		hud.show_timing_feedback("INNINGS BREAK • TARGET %d" % manager.target)
+		await get_tree().create_timer(1.4).timeout
+		manager.start_chase()
+		hud.update_match_state(manager)
+		_begin_next_delivery()
+		return
+	if manager.innings_index == 0:
+		hud.set_bowling_mode(true)
+		hud.set_instruction("TAP THE PITCH TO AIM • PRESS BOWL")
+		return
+	hud.set_bowling_mode(false)
+	hud.set_instruction("COMPUTER BOWLING • SWIPE OR TAP TO BAT")
+	var plan: Dictionary = computer.choose_bowling_plan()
+	var delivery: BowlingController.DeliveryType = _delivery_type_from_name(str(plan.delivery_type))
+	bowling.set_ai_delivery(plan.target, delivery, float(plan.pace))
+	_launch_delivery()
+
+func _on_bowl_requested() -> void:
+	if manager.state == MatchManager.MatchState.BOWLING and manager.innings_index == 0:
+		_launch_delivery()
+
+func _launch_delivery() -> void:
+	if not manager.begin_batting() or not manager.release_ball():
+		return
+	current_delivery_seed = match_seed + manager.innings_index * 1000 + manager.get_legal_balls() + manager.get_current_score()
+	var parameters: Dictionary = bowling.get_delivery_parameters(current_delivery_seed)
+	var flight: Dictionary = BallPhysics.simulate(
+		parameters.release_position,
+		parameters.release_velocity,
+		float(parameters.spin),
+		float(parameters.swing),
+		current_delivery_seed
+	)
+	var samples: Array[Vector3] = flight.samples
+	_play_trajectory(samples)
+	var is_wide: bool = absf(bowling.pitch_target.x) > 0.96
+	var is_no_ball: bool = float(parameters.pace) > 30.7
+	if is_wide or is_no_ball:
+		manager.resolve_ball(0, false, is_wide, is_no_ball)
+		await get_tree().create_timer(1.0).timeout
+		manager.continue_after_result()
+		hud.update_match_state(manager)
+		_begin_next_delivery()
+		return
+
+	batting.begin_delivery(samples, 850.0)
+	if manager.innings_index == 0:
+		var plan: Dictionary = computer.choose_batting_plan(
+			batting.expected_contact_time_ms,
+			bowling.pitch_target.x,
+			bowling.pitch_target.y
+		)
+		var shot: BattingController.ShotType = _shot_type_from_name(str(plan.shot_type))
+		batting.resolve_shot(float(plan.action_time_ms), shot, plan.direction, current_delivery_seed)
+	else:
+		hud.set_instruction("SWIPE OR TAP WHEN THE BALL REACHES THE BATTER")
+		await get_tree().create_timer(1.45).timeout
+		if batting.delivery_active:
+			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DRIVE, Vector2(0.0, 1.0), current_delivery_seed)
+
+func _on_shot_resolved(outcome: Dictionary) -> void:
+	manager.resolve_ball(int(outcome.runs), bool(outcome.wicket))
+	hud.update_match_state(manager)
+	var batted_physics: Dictionary = outcome.physics
+	var batted_samples: Array[Vector3] = batted_physics.samples
+	_play_trajectory(batted_samples)
+	_finish_ball_and_continue()
+
+func _finish_ball_and_continue() -> void:
+	await get_tree().create_timer(1.6).timeout
+	ball_visual.visible = false
+	manager.continue_after_result()
+	hud.update_match_state(manager)
+	_begin_next_delivery()
+
+func _play_trajectory(samples: Array[Vector3]) -> void:
+	animation_token += 1
+	var token: int = animation_token
+	ball_visual.visible = true
+	var stride: int = maxi(1, int(ceil(float(samples.size()) / 90.0)))
+	for index in range(0, samples.size(), stride):
+		if token != animation_token:
+			return
+		ball_visual.position = samples[index]
+		await get_tree().create_timer(1.0 / 60.0).timeout
+	if token == animation_token:
+		ball_visual.visible = false
+
+func _delivery_type_from_name(value: String) -> BowlingController.DeliveryType:
+	match value:
+		"SPIN":
+			return BowlingController.DeliveryType.SPIN
+		"SWING":
+			return BowlingController.DeliveryType.SWING
+	return BowlingController.DeliveryType.PACE
+
+func _shot_type_from_name(value: String) -> BattingController.ShotType:
+	match value:
+		"DEFEND":
+			return BattingController.ShotType.DEFEND
+		"LOFT":
+			return BattingController.ShotType.LOFT
+		"CUT":
+			return BattingController.ShotType.CUT
+	return BattingController.ShotType.DRIVE
+
+func _on_replay_requested() -> void:
+	get_tree().change_scene_to_file("res://scenes/main_menu.tscn")
