@@ -81,3 +81,58 @@ static func simulate(
 		"final_position": position,
 		"final_speed": final_speed,
 	}
+
+static func simulate_batted_ball(
+	contact_position: Vector3,
+	initial_velocity: Vector3,
+	seed: int,
+	boundary_radius: float = 68.0
+) -> Dictionary:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed
+	var wind: float = rng.randf_range(-0.018, 0.018)
+	var position: Vector3 = contact_position
+	var velocity: Vector3 = initial_velocity
+	var samples: Array[Vector3] = [position]
+	var peak_height: float = position.y
+	var bounced: bool = false
+	var boundary: bool = false
+	var boundary_type: String = ""
+	var distance: float = 0.0
+	for _step in range(360):
+		velocity.x += wind * FIXED_STEP
+		velocity.y -= GRAVITY * FIXED_STEP
+		position += velocity * FIXED_STEP
+		if position.y <= BALL_RADIUS and velocity.y < 0.0:
+			position.y = BALL_RADIUS
+			if not bounced:
+				velocity.y = absf(velocity.y) * 0.22
+				velocity.x *= 0.68
+				velocity.z *= 0.68
+				bounced = true
+			else:
+				velocity.y = 0.0
+		if bounced and position.y <= BALL_RADIUS:
+			var friction: float = maxf(0.0, 1.0 - 1.1 * FIXED_STEP)
+			velocity.x *= friction
+			velocity.z *= friction
+		peak_height = maxf(peak_height, position.y)
+		samples.append(position)
+		distance = Vector2(position.x, position.z).length()
+		if distance >= boundary_radius:
+			boundary = true
+			boundary_type = "FOUR" if bounced else "SIX"
+			break
+		if bounced and Vector2(velocity.x, velocity.z).length() < 0.12:
+			break
+	var catchable: bool = not boundary and not bounced and peak_height >= 3.2 and distance >= 16.0
+	return {
+		"samples": samples,
+		"distance": distance,
+		"peak_height": peak_height,
+		"bounced": bounced,
+		"boundary": boundary,
+		"boundary_type": boundary_type,
+		"catchable": catchable,
+		"final_position": position,
+	}
