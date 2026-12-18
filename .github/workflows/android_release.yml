@@ -197,6 +197,12 @@ jobs:
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3
 
+      - name: Validate match scene headlessly
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot --headless --path "$GITHUB_WORKSPACE" --quit-after 3 res://scenes/match.tscn
+
       - name: Run headless match rules tests
         shell: bash
         run: |
@@ -222,6 +228,12 @@ jobs:
             --install-android-build-template \
             --export-release "Android - Google Play" "$GITHUB_WORKSPACE/build/CricketLeague-release.aab"
           test -s build/CricketLeague-release.aab
+
+      - name: Report Android artifact sizes
+        shell: bash
+        run: |
+          set -euo pipefail
+          stat --printf='%n %s bytes\n' build/CricketLeague-debug.apk build/CricketLeague-release.aab
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v7

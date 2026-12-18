@@ -18,9 +18,17 @@ var sample_stride: int = 1
 var sample_accumulator: float = 0.0
 
 func _ready() -> void:
-	var selected_difficulty: int = int(get_tree().root.get_meta("ai_difficulty", 1))
-	get_tree().root.remove_meta("ai_difficulty")
-	computer.set_difficulty(clampi(selected_difficulty, 0, 2))
+	var selected_difficulty: int = 1
+	if get_tree().root.has_meta("ai_difficulty"):
+		selected_difficulty = int(get_tree().root.get_meta("ai_difficulty"))
+		get_tree().root.remove_meta("ai_difficulty")
+	match clampi(selected_difficulty, 0, 2):
+		0:
+			computer.set_difficulty(OpponentController.Difficulty.EASY)
+		1:
+			computer.set_difficulty(OpponentController.Difficulty.MEDIUM)
+		2:
+			computer.set_difficulty(OpponentController.Difficulty.HARD)
 	computer.set_seed(match_seed)
 	hud.bowl_requested.connect(_on_bowl_requested)
 	hud.replay_requested.connect(_on_replay_requested)

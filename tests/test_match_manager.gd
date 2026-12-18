@@ -2,12 +2,14 @@ extends SceneTree
 
 const MatchRules = preload("res://scripts/game/match_manager.gd")
 const MatchRulesConfig = preload("res://scripts/game/match_config.gd")
+const BallModel = preload("res://scripts/physics/ball_physics.gd")
 
 func _initialize() -> void:
 	_test_extras_do_not_consume_legal_balls()
 	_test_three_over_innings_and_tie()
 	_test_target_chase()
 	_test_ten_wicket_configuration()
+	_test_seeded_ball_trajectory()
 	print("MATCH_RULES_TESTS_PASSED")
 	quit(0)
 
@@ -63,3 +65,12 @@ func _test_ten_wicket_configuration() -> void:
 		_play_delivery(manager, 0, true)
 	assert(manager.state == MatchRules.MatchState.INNINGS_BREAK)
 	assert(manager.get_current_wickets() == 10)
+
+func _test_seeded_ball_trajectory() -> void:
+	var release_position := Vector3(0.0, 1.9, -15.0)
+	var release_velocity := Vector3(1.2, -3.0, 26.0)
+	var first: Dictionary = BallModel.simulate(release_position, release_velocity, 0.35, 0.4, 731)
+	var repeated: Dictionary = BallModel.simulate(release_position, release_velocity, 0.35, 0.4, 731)
+	var different_seed: Dictionary = BallModel.simulate(release_position, release_velocity, 0.35, 0.4, 732)
+	assert(first["samples"] == repeated["samples"])
+	assert(first["samples"] != different_seed["samples"])
