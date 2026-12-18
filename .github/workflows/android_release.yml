@@ -112,6 +112,7 @@ jobs:
           printf 'Godot Android editor settings written: %s\n' "$EDITOR_SETTINGS_PATH"
 
       - name: Prepare signing keys and expose signing environment
+        id: signing
         shell: bash
         env:
           ANDROID_GP_KEYSTORE_BASE64: ${{ secrets.ANDROID_GP_KEYSTORE_BASE64 }}
@@ -119,30 +120,66 @@ jobs:
           ANDROID_GP_KEYALIAS_NAME: ${{ secrets.ANDROID_GP_KEYALIAS_NAME }}
         run: |
           set -euo pipefail
-          : "${ANDROID_GP_KEYSTORE_BASE64:?Missing ANDROID_GP_KEYSTORE_BASE64 secret}"
-          : "${ANDROID_GP_KEYSTORE_PASSWORD:?Missing ANDROID_GP_KEYSTORE_PASSWORD secret}"
-          : "${ANDROID_GP_KEYALIAS_NAME:?Missing ANDROID_GP_KEYALIAS_NAME secret}"
 
           DEBUG_KEYSTORE="$RUNNER_TEMP/cricket-league-debug.keystore"
-          RELEASE_KEYSTORE="$RUNNER_TEMP/cricket-league-upload.keystore"
-          keytool -genkeypair -v -keystore "$DEBUG_KEYSTORE" \
+          keytool -genkeypair -keystore "$DEBUG_KEYSTORE" \
             -storepass android -keypass android -alias androiddebugkey \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US" >/dev/null 2>&1
 
-          printf '%s' "$ANDROID_GP_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE"
-          test -s "$RELEASE_KEYSTORE"
-          keytool -list -keystore "$RELEASE_KEYSTORE" \
-            -storepass "$ANDROID_GP_KEYSTORE_PASSWORD" \
-            -alias "$ANDROID_GP_KEYALIAS_NAME" >/dev/null
+          if [[ -n "$ANDROID_GP_KEYSTORE_BASE64" && \
+                -n "$ANDROID_GP_KEYSTORE_PASSWORD" && \
+                -n "$ANDROID_GP_KEYALIAS_NAME" ]]; then
+            RELEASE_KEYSTORE="$RUNNER_TEMP/cricket-league-upload.keystore"
+            printf '%s' "$ANDROID_GP_KEYSTORE_BASE64" | base64 --decode > "$RELEASE_KEYSTORE"
+            test -s "$RELEASE_KEYSTORE"
+            keytool -list -keystore "$RELEASE_KEYSTORE" \
+              -storepass "$ANDROID_GP_KEYSTORE_PASSWORD" \
+              -alias "$ANDROID_GP_KEYALIAS_NAME" >/dev/null
+
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RELEASE_KEYSTORE"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_GP_KEYALIAS_NAME"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_GP_KEYSTORE_PASSWORD"
+              echo "SIGNING_MODE=production"
+              echo "ARTIFACT_NAME=CricketLeague-Android"
+              echo "artifact_name=CricketLeague-Android" >> "$GITHUB_OUTPUT"
+              echo "signing_mode=production" >> "$GITHUB_OUTPUT"
+            } >> "$GITHUB_ENV"
+            echo "Production signing secrets detected; the AAB will use the configured upload keystore."
+          else
+            if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+              echo "::error::A v* tag release requires all three real signing secrets: ANDROID_GP_KEYSTORE_BASE64, ANDROID_GP_KEYSTORE_PASSWORD, and ANDROID_GP_KEYALIAS_NAME."
+              exit 1
+            fi
+
+            RELEASE_KEYSTORE="$RUNNER_TEMP/cricket-league-test-upload.keystore"
+            TEST_KEYSTORE_PASSWORD="$(openssl rand -hex 32)"
+            echo "::add-mask::$TEST_KEYSTORE_PASSWORD"
+
+            keytool -genkeypair -keystore "$RELEASE_KEYSTORE" \
+              -storepass "$TEST_KEYSTORE_PASSWORD" \
+              -keypass "$TEST_KEYSTORE_PASSWORD" \
+              -alias "test-upload" -keyalg RSA -keysize 2048 -validity 30 \
+              -dname "CN=Cricket League Temporary Test,O=Nayab Games,C=IN" >/dev/null 2>&1
+
+            {
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RELEASE_KEYSTORE"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=test-upload"
+              echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$TEST_KEYSTORE_PASSWORD"
+              echo "SIGNING_MODE=test"
+              echo "ARTIFACT_NAME=CricketLeague-Android-TEST"
+              echo "artifact_name=CricketLeague-Android-TEST" >> "$GITHUB_OUTPUT"
+              echo "signing_mode=test" >> "$GITHUB_OUTPUT"
+            } >> "$GITHUB_ENV"
+
+            echo "::warning::TEST-SIGNED BUILD - not valid for Play Store upload."
+          fi
 
           {
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PATH=$DEBUG_KEYSTORE"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_USER=androiddebugkey"
             echo "GODOT_ANDROID_KEYSTORE_DEBUG_PASSWORD=android"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PATH=$RELEASE_KEYSTORE"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_USER=$ANDROID_GP_KEYALIAS_NAME"
-            echo "GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD=$ANDROID_GP_KEYSTORE_PASSWORD"
           } >> "$GITHUB_ENV"
 
       - name: Import project resources
@@ -180,7 +217,7 @@ jobs:
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: CricketLeague-Android
+          name: ${{ steps.signing.outputs.artifact_name }}
           path: |
             build/CricketLeague-debug.apk
             build/CricketLeague-release.aab
@@ -188,7 +225,7 @@ jobs:
           retention-days: 14
 
       - name: Attach builds to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
+        if: startsWith(github.ref, 'refs/tags/') && steps.signing.outputs.signing_mode == 'production'
         uses: softprops/action-gh-release@v2
         with:
           files: |
