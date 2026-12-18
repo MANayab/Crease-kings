@@ -222,12 +222,14 @@ jobs:
           godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_aim_input_regression.gd
 
       - name: Reproduce delivery direction regression
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
           godot --headless --path "$GITHUB_WORKSPACE" --script res://tests/test_delivery_direction.gd
 
       - name: Run scripted full-match integration test
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
