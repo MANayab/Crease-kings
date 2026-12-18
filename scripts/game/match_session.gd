@@ -22,6 +22,7 @@ var sample_accumulator: float = 0.0
 var hold_ball_at_end: bool = false
 var previous_ball_height: float = 0.0
 var character_tweens: Array[Tween] = []
+var innings_boundaries: Array[int] = [0, 0]
 
 const BATTER_CONTACT_Z: float = 10.5
 const PLAYER_SWING_TIMEOUT_SECONDS: float = 6.0
@@ -41,6 +42,7 @@ func _ready() -> void:
 	computer.set_seed(match_seed)
 	hud.bowl_requested.connect(_on_bowl_requested)
 	hud.replay_requested.connect(_on_replay_requested)
+	hud.main_menu_requested.connect(_on_replay_requested)
 	batting.shot_resolved.connect(_on_shot_resolved)
 	batting.timing_feedback.connect(hud.show_timing_feedback)
 	bowling.target_changed.connect(_on_bowling_target_changed)
@@ -58,7 +60,7 @@ func _begin_next_delivery() -> void:
 	if manager.state == MatchManager.MatchState.MATCH_END:
 		hud.set_bowling_mode(false)
 		hud.update_match_state(manager)
-		hud.show_result(manager.result_text)
+		hud.show_result_summary(manager, innings_boundaries)
 		return
 	if manager.state == MatchManager.MatchState.INNINGS_BREAK:
 		hud.set_bowling_mode(false)
@@ -137,6 +139,8 @@ func _launch_delivery() -> void:
 			batting.resolve_shot(float(Time.get_ticks_msec()), BattingController.ShotType.DEFEND, Vector2(0.0, 1.0), current_delivery_seed)
 
 func _on_shot_resolved(outcome: Dictionary) -> void:
+	if bool(outcome.boundary):
+		innings_boundaries[manager.innings_index] += 1
 	_animate_batter_swing(str(outcome.shot_type))
 	if bool(outcome.caught):
 		_animate_wicketkeeper_catch()
